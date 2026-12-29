@@ -52,6 +52,8 @@
     <string name="dismiss_button_text">Dismiss</string>
     <string name="no_starship_available">No starship available</string>
     <string name="search_bar_placeholder">Search Starship by name</string>
+    <string name="catalog_no_match">No starship found</string>
+    <string name="catalog_refresh_failed">Could not refresh the catalog. Pull down to try again.</string>
 
 
 </resources>

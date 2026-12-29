@@ -27,7 +27,7 @@ annotation class StarshipVehicleDetailsRetrofit
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val BASE_URL_STARSHIP = "https://starwars-databank-server.vercel.app/"
+    private const val BASE_URL_STARSHIP = "https://starwars-databank-server.onrender.com/"
     private const val BASE_URL_STARSHIP_VEHICLE_DETAILS = "https://swapi.info/api/"
 
     @Provides
