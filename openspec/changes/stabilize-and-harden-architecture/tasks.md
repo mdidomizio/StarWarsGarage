@@ -15,9 +15,9 @@ Finding IDs refer to [review.md](review.md). "Checks pass" means `./gradlew asse
 
 ## 2. Add a safety net for current behavior (High: A3)
 
-- [ ] 2.1 Add ViewModel tests with fakes for Favorites, Details and Home covering today's correct behavior; verify that they pass
-- [ ] 2.2 Add Compose tests that open each of the five screens; verify that they pass on the JVM
-- [ ] 2.3 Document the test commands in `CLAUDE.md` and verify that each runs as written
+- [x] 2.1 Add ViewModel tests with fakes for Favorites, Details and Home covering today's correct behavior; verify that they pass
+- [x] 2.2 Add Compose tests that open each of the five screens; verify that they pass on the JVM
+- [x] 2.3 Document the test commands in `CLAUDE.md` and verify that each runs as written
 
 ## 3. Protect user data (Critical and High: B3, B4, A2, S4, B16)
 
