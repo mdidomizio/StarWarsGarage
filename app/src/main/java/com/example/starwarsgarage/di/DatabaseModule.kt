@@ -1,9 +1,9 @@
 package com.example.starwarsgarage.di
 
 import android.content.Context
-import androidx.room.Database
 import androidx.room.Room
 import com.example.starwarsgarage.data.local.dao.FavoriteStarshipDao
+import com.example.starwarsgarage.data.local.MIGRATIONS_TO_4
 import com.example.starwarsgarage.data.local.StarWarsDatabase
 import com.example.starwarsgarage.data.local.dao.StarshipDao
 import dagger.Module
@@ -25,7 +25,7 @@ object DatabaseModule {
             StarWarsDatabase::class.java,
             "starwars_database"
         )
-            .fallbackToDestructiveMigration()
+            .addMigrations(*MIGRATIONS_TO_4)
             .build()
     }
 

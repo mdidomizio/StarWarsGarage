@@ -72,8 +72,7 @@ fun StarshipsFavoritesScreen(
 
         is FavoritesUiState.Error -> {
             ErrorScreen(
-                message = state.message
-                    ?: stringResource(id = R.string.error_fetching_starships),
+                message = stringResource(id = R.string.error_fetching_starships),
                 onRetry = { viewModel.onRetry() }
             )
         }

@@ -45,6 +45,12 @@ android {
         unitTests.isIncludeAndroidResources = true // Robolectric
     }
 }
+
+// Exported schemas are committed, so that database changes show up in reviews.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 val roomVersion = "2.6.1"
 dependencies {
     implementation(libs.androidx.core.ktx)

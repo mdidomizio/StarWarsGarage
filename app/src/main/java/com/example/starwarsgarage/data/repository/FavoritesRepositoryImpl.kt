@@ -1,7 +1,6 @@
 package com.example.starwarsgarage.data.repository
 
 import com.example.starwarsgarage.domain.repository.FavoritesRepository
-import com.example.starwarsgarage.data.local.entity.FavoriteStarshipEntity
 import com.example.starwarsgarage.data.local.dao.FavoriteStarshipDao
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -17,12 +16,5 @@ class FavoritesRepositoryImpl @Inject constructor(
         return favoriteStarshipDao.getFavoriteIds().map { it.toSet() }
     }
 
-    override suspend fun toggleFavorite(starshipId: String) {
-        val favorite = favoriteStarshipDao.getFavoriteById(starshipId)
-        if (favorite != null) {
-            favoriteStarshipDao.delete(favorite)
-        } else {
-            favoriteStarshipDao.insert(FavoriteStarshipEntity(id = starshipId))
-        }
-    }
+    override suspend fun toggleFavorite(starshipId: String) = favoriteStarshipDao.toggle(starshipId)
 }

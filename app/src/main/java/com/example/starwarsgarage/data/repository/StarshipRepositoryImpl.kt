@@ -15,9 +15,9 @@ import com.example.starwarsgarage.data.remote.toEntity
 import com.example.starwarsgarage.domain.model.Starship
 import com.example.starwarsgarage.domain.repository.StarshipRepository
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -71,7 +71,7 @@ class StarshipRepositoryImpl @Inject constructor(
         val starships = mutableListOf<StarshipItemEntity>()
         for (page in 1..MAX_SYNC_PAGES) {
             val response = starshipApi.getStarships(page = page, limit = SYNC_PAGE_SIZE)
-            starships += response.data.map { it.toEntity(page) }
+            starships += response.data.map { it.toEntity() }
             if (response.info.next == null) return starships
         }
         error("The catalog did not end after $MAX_SYNC_PAGES pages")
@@ -100,21 +100,15 @@ class StarshipRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun getStarshipsByIds(ids: Set<String>): Flow<List<Starship>> =
-        flow {
-            if (ids.isEmpty()) {
-                emit(emptyList())
-                return@flow
-            }
-            val starship = coroutineScope {
-                ids.map { id ->
-                    async { getStarshipDetailsById(id) }
-                }.mapNotNull { deferredResult ->
-                    deferredResult.await().getOrNull()
-                }
-            }
-            emit(starship)
+    override fun getStarshipsByIds(ids: Set<String>): Flow<List<Starship>> = flow {
+        val saved = starshipDao.getByIds(ids)
+        val savedCount = saved.first().size
+        if (savedCount < ids.size) {
+            // A failure only matters when there is nothing to show; it must not look like an empty list.
+            syncCatalog().onFailure { if (savedCount == 0) throw it }
         }
+        emitAll(saved.map { items -> items.map { it.toStarshipBasic().toStarship(null) } })
+    }
 
     override suspend fun getRandomStarship(): Result<Starship?> {
         return try {

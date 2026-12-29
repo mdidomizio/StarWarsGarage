@@ -29,6 +29,7 @@ import com.example.starwarsgarage.ui.viewmodel.HomeViewModel
 import com.example.starwarsgarage.ui.viewmodel.SharedViewModel
 import com.example.starwarsgarage.ui.viewmodel.StarshipPdpViewModel
 import com.example.starwarsgarage.ui.viewmodel.StarshipsCatalogViewModel
+import java.io.IOException
 import java.time.Duration
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -106,6 +107,15 @@ class ScreensTest {
         compose.onAllNodesWithContentDescription("Favourite").onFirst().performClick()
 
         waitForText("Your garage is empty now.", substring = true)
+    }
+
+    @Test
+    fun `garage that cannot load shows a readable error`() {
+        starships.failure = IOException("Unable to resolve host")
+        val viewModel = FavoritesViewModel(favorites, starships)
+        show { StarshipsFavoritesScreen(rememberNavController(), viewModel, shared) }
+
+        waitForText("Error fetching starships")
     }
 
     @Test

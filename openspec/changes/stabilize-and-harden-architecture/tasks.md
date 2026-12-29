@@ -21,11 +21,11 @@ Finding IDs refer to [review.md](review.md). "Checks pass" means `./gradlew asse
 
 ## 3. Protect user data (Critical and High: B3, B4, A2, S4, B16)
 
-- [ ] 3.1 Turn on schema export, create database version 4 (D2) and verify that the schema file is generated and tracked
-- [ ] 3.2 Add migrations from versions 1, 2 and 3 and remove the destructive fallback; verify with tests that favorites survive from each version
-- [ ] 3.3 Load favorites with one Room query, syncing only when data is missing, and report failures as errors; verify with tests for offline, missing data and empty garage
-- [ ] 3.4 Make the favorite toggle one transaction and verify with a test for two parallel toggles
-- [ ] 3.5 Install the `main` build, add favorites, update to the new build and verify that the favorites remain
+- [x] 3.1 Turn on schema export, create database version 4 (D2) and verify that the schema file is generated and tracked
+- [x] 3.2 Add migrations from versions 1, 2 and 3 and remove the destructive fallback; verify with tests that favorites survive from each version
+- [x] 3.3 Load favorites with one Room query, syncing only when data is missing, and report failures as errors; verify with tests for offline, missing data and empty garage
+- [x] 3.4 Make the favorite toggle one transaction and verify with a test for two parallel toggles
+- [x] 3.5 Install the `main` build, add favorites, update to the new build and verify that the favorites remain
 
 ## 4. Correct Home and Details (High: B6, B7, B8, B13, B14, A5, A8)
 
