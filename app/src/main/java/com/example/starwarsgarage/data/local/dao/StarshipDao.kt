@@ -1,0 +1,21 @@
+package com.example.starwarsgarage.data.local.dao
+
+import androidx.paging.PagingSource
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import com.example.starwarsgarage.data.local.entity.StarshipItemEntity
+
+@Dao
+interface StarshipDao {
+    // instr instead of LIKE, so that % and _ are plain characters. An empty query matches everything.
+    @Query("SELECT * FROM starship_items WHERE instr(lower(name), lower(:query)) > 0 ORDER BY name COLLATE NOCASE")
+    fun pagingSource(query: String): PagingSource<Int, StarshipItemEntity>
+
+    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
+    suspend fun insertAll(items: List<StarshipItemEntity>)
+
+    @Query("DELETE FROM starship_items")
+    suspend fun clearAll()
+}

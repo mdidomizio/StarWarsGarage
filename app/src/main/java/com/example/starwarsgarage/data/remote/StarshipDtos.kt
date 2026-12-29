@@ -4,7 +4,7 @@ import com.squareup.moshi.Json
 
 // Data Transfer Object (DTO) design pattern
 
-// BASE_URL_STARSHIP = https://starwars-databank-server.vercel.app/
+// BASE_URL_STARSHIP = https://starwars-databank-server.onrender.com/
 data class StarshipBasic(
     @property:Json(name = "_id") val id: String,
     val name: String,
@@ -37,8 +37,9 @@ data class StarshipDetails(
 }
 
 data class StarshipListInfo(
-    val count: Int?,
-    val pages: Int?,
+    val total: Int?,
+    val page: Int?,
+    val limit: Int?,
     val next: String?,
     val prev: String?
 )
