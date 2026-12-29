@@ -8,18 +8,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # Build debug APK
 ./gradlew assembleDebug
 
-# Run unit tests
+# Run unit tests, debug only (fast) or all variants
+./gradlew testDebugUnitTest
 ./gradlew test
 
 # Run instrumented tests (requires connected device/emulator)
 ./gradlew connectedAndroidTest
 
 # Run a single unit test class
-./gradlew test --tests "com.example.starwarsgarage.ExampleUnitTest"
+./gradlew testDebugUnitTest --tests "com.example.starwarsgarage.ui.ScreensTest"
 
 # Lint
 ./gradlew lint
 ```
+
+Unit tests run on the JVM, without an emulator. Robolectric covers Room, DataStore and the Compose screens (`ScreensTest`), and MockWebServer covers the APIs. Shared fakes are in `TestFakes.kt`. The first run downloads Robolectric's Android runtime.
 
 Open in Android Studio and use Run > Run 'app' to launch on a device/emulator.
 
