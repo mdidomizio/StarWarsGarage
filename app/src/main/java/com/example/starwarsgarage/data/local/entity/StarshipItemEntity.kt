@@ -7,7 +7,6 @@ import androidx.room.PrimaryKey
 data class StarshipItemEntity(
     @PrimaryKey val id: String,
     val name: String,
-    val page: Int,
     val description: String,
     val image: String
 )

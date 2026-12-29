@@ -11,6 +11,7 @@ import com.example.starwarsgarage.data.repository.StarshipRepositoryImpl
 import com.example.starwarsgarage.di.AppModule
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -141,6 +142,45 @@ class StarshipRepositoryTest {
         assertTrue(repository.getStarshipDetailsById("x").exceptionOrNull() is NoSuchElementException)
     }
 
+    @Test
+    fun `saved starships are found by id without a request`() = runBlocking {
+        save("Executor", "Slave I", "Tantive IV")
+
+        val found = repository.getStarshipsByIds(setOf("Executor", "Slave I")).first()
+
+        assertEquals(setOf("Executor", "Slave I"), found.map { it.name }.toSet())
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun `missing starships are loaded with one sync`() = runBlocking {
+        enqueuePage("Executor", next = false)
+
+        val found = repository.getStarshipsByIds(setOf("Executor")).first()
+
+        assertEquals(listOf("Executor"), found.map { it.name })
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `nothing saved and a failed sync is an error, not an empty list`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(500))
+
+        val result = runCatching { repository.getStarshipsByIds(setOf("Executor")).first() }
+
+        assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun `failed sync still shows the starships that are saved`() = runBlocking {
+        save("Executor")
+        server.enqueue(MockResponse().setResponseCode(500))
+
+        val found = repository.getStarshipsByIds(setOf("Executor", "Left the source")).first()
+
+        assertEquals(listOf("Executor"), found.map { it.name })
+    }
+
     private fun enqueue(body: String) = server.enqueue(MockResponse().setBody(body))
 
     // Same shape as the live response recorded on 2026-12-29.
@@ -153,7 +193,7 @@ class StarshipRepositoryTest {
     }
 
     private suspend fun save(vararg names: String) =
-        database.starshipDao().insertAll(names.map { StarshipItemEntity(it, it, 1, "d", "i") })
+        database.starshipDao().insertAll(names.map { StarshipItemEntity(it, it, "d", "i") })
 
     private suspend fun names(query: String = ""): List<String> {
         val page = database.starshipDao().pagingSource(query)

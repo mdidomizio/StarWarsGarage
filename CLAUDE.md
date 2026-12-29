@@ -38,10 +38,13 @@ Clean architecture with three layers: `data`, `domain`, `ui`. DI is handled by H
 
 The `STARSHIP_ID_MAP` in `domain/model/STARSHIP_ID_MAP.kt` maps a starship name (from the first API) to its numeric ID in the second API. Only starships present in this map get extended detail cards in the catalog and full detail pages.
 
-**Room database** (`StarWarsDatabase`) has three entities:
+**Room database** (`StarWarsDatabase`) is at version 4 and has two entities:
 - `StarshipItemEntity` — cached catalog items (populated by `StarshipRepository.syncCatalog()`)
 - `FavoriteStarshipEntity` — user-saved favorites
-- `RemoteKeysEntity` — no longer used; the table stays until the version 4 migration, because changing the schema earlier would wipe favorites
+
+Favorites are user data, so never add `fallbackToDestructiveMigration()`. Every schema change needs a new version, a migration in `Migrations.kt`, a test in `FavoritesDatabaseTest`, and the exported schema from `app/schemas` committed.
+
+`getStarshipsByIds()` reads favorites from Room. It syncs only when a starship is missing, and fails only when it has nothing to show.
 
 **Catalog loading:** `syncCatalog()` downloads the whole catalog and replaces the `starship_items` table in one transaction. A failed or empty download leaves the saved data untouched. The UI only reads from Room, through Paging 3 and `StarshipDao.pagingSource(query)`, which serves both browsing and search.
 
