@@ -43,9 +43,11 @@ class StarshipPdpViewModelTest {
         assertTrue(viewModel.uiState.value is StarshipPdpUiState.Error)
 
         starships.failure = null
-        viewModel.fetchStarshipDetails()
+        viewModel.retry()
+        viewModel.retry()
 
         assertEquals(StarshipPdpUiState.Success(falcon, isFavorite = false), viewModel.uiState.value)
+        assertEquals(1, favorites.ids.subscriptionCount.value)
     }
 
     private fun viewModel() =

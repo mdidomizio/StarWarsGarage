@@ -1,5 +1,6 @@
 package com.example.starwarsgarage.di
 
+import com.example.starwarsgarage.data.Clock
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Module
@@ -18,4 +19,7 @@ object AppModule {
             .addLast(KotlinJsonAdapterFactory())
             .build()
     }
+
+    @Provides
+    fun provideClock(): Clock = Clock(System::currentTimeMillis)
 }

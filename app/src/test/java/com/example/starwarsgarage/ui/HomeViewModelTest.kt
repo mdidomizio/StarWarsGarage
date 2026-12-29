@@ -1,66 +1,58 @@
 package com.example.starwarsgarage.ui
 
-import android.app.Application
-import com.example.starwarsgarage.FakeStarshipRepository
+import com.example.starwarsgarage.FakeStarshipOfTheDayRepository
 import com.example.starwarsgarage.MainDispatcherRule
-import com.example.starwarsgarage.data.local.ShowstopperDataStoreManager
+import com.example.starwarsgarage.domain.model.GarageError
 import com.example.starwarsgarage.starship
 import com.example.starwarsgarage.ui.viewmodel.HomeViewModel
-import java.io.IOException
+import com.example.starwarsgarage.ui.viewmodel.ShowstopperState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Before
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
 
-// Uses the real DataStore, so each test first saves today's starship.
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
-@Config(application = Application::class)
 class HomeViewModelTest {
 
     private val executor = starship("2", "Executor")
-    private val starships = FakeStarshipRepository(starship("1", "Millennium Falcon"), executor)
-    private val store = ShowstopperDataStoreManager(RuntimeEnvironment.getApplication())
+    private val daily = FakeStarshipOfTheDayRepository(Result.success(executor))
+    private val dispatcher = StandardTestDispatcher()
 
     @get:Rule
-    val mainDispatcher = MainDispatcherRule(UnconfinedTestDispatcher())
-
-    @Before
-    fun saveTodaysStarship() = runBlocking { store.saveDailyStarship("2") }
+    val mainDispatcher = MainDispatcherRule(dispatcher)
 
     @Test
-    fun `starship saved today is shown again`() = runBlocking {
-        val state = HomeViewModel(starships, store).loaded()
+    fun `overlapping loads ask for one starship`() = runTest(dispatcher) {
+        val viewModel = HomeViewModel(daily)
+        assertTrue(viewModel.starshipState.value.isLoading)
 
-        assertEquals(executor, state.item)
-        assertNull(state.errorMessage)
+        viewModel.loadStarshipOfTheDay()
+        viewModel.loadStarshipOfTheDay()
+        advanceUntilIdle()
+
+        assertEquals(1, daily.calls)
+        assertEquals(ShowstopperState(item = executor), viewModel.starshipState.value)
     }
 
     @Test
-    fun `error can be dismissed or retried`() = runBlocking {
-        starships.failure = IOException("offline")
-        val viewModel = HomeViewModel(starships, store)
-        assertNotNull(viewModel.loaded().errorMessage)
+    fun `error can be dismissed or retried`() = runTest(dispatcher) {
+        daily.result = Result.failure(GarageError.NoConnection())
+        val viewModel = HomeViewModel(daily)
+        viewModel.loadStarshipOfTheDay()
+        advanceUntilIdle()
+        assertTrue(viewModel.starshipState.value.error is GarageError.NoConnection)
 
         viewModel.clearStarshipError()
-        assertNull(viewModel.starshipState.value.errorMessage)
+        assertNull(viewModel.starshipState.value.error)
 
-        starships.failure = null
-        viewModel.retryStarship()
-        assertEquals(executor, viewModel.loaded().item)
+        daily.result = Result.success(executor)
+        viewModel.loadStarshipOfTheDay()
+        advanceUntilIdle()
+        assertEquals(executor, viewModel.starshipState.value.item)
     }
-
-    private suspend fun HomeViewModel.loaded() =
-        withTimeout(5_000) { starshipState.first { !it.isLoading } }
 }

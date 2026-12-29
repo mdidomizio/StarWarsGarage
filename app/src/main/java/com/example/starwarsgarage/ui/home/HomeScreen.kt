@@ -18,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -26,6 +27,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavHostController
 import com.example.starwarsgarage.R
 import com.example.starwarsgarage.navigation.Screen
@@ -47,7 +50,14 @@ fun HomeScreen(
         sharedViewModel.updateTopAppBar(
             TopAppBarState(title = "", isVisible = false)
         )
-        homeViewModel.loadStarshipOfTheDay()
+    }
+
+    // Runs again when the app comes back to the front, possibly on a new day.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            homeViewModel.loadStarshipOfTheDay()
+        }
     }
 
     Box(
@@ -98,7 +108,7 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(32.dp))
             StarshipShowstopperContainer(
                 state = starshipState,
-                onRetry = { homeViewModel.retryStarship() },
+                onRetry = { homeViewModel.loadStarshipOfTheDay() },
                 onDismiss = { homeViewModel.clearStarshipError() },
                 onStarshipClick = { starshipId ->
                     navController.navigate(Screen.Pdp.createRoute(starshipId))

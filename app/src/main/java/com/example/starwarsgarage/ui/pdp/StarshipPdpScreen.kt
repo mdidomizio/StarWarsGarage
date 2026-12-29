@@ -26,6 +26,7 @@ import androidx.navigation.NavHostController
 import com.example.starwarsgarage.R
 import com.example.starwarsgarage.domain.model.Starship
 import com.example.starwarsgarage.ui.ErrorScreen
+import com.example.starwarsgarage.ui.messageRes
 import com.example.starwarsgarage.ui.viewmodel.SharedViewModel
 import com.example.starwarsgarage.ui.viewmodel.StarshipPdpUiState
 import com.example.starwarsgarage.ui.viewmodel.StarshipPdpViewModel
@@ -42,26 +43,28 @@ fun StarshipPdpScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
+    // Set in every state, so that there is a way back while loading and after an error.
     LaunchedEffect(uiState) {
-        (uiState as? StarshipPdpUiState.Success)?.let {
-            sharedViewModel.updateTopAppBar(TopAppBarState(
-                title = it.starship.name ?: "",
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(id = R.string.back_button_content_description)
-                        )
-                    }
-                },
-                actions = {
+        val success = uiState as? StarshipPdpUiState.Success
+        sharedViewModel.updateTopAppBar(TopAppBarState(
+            title = success?.starship?.name ?: "",
+            navigationIcon = {
+                IconButton(onClick = { navController.popBackStack() }) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(id = R.string.back_button_content_description)
+                    )
+                }
+            },
+            actions = success?.let {
+                {
                     FavoriteIconButton(
                         isFavorite = it.isFavorite,
                         onToggleFavourite = { viewModel.onFavoriteToggled() }
                     )
                 }
-            ))
-        }
+            }
+        ))
     }
 
     when (val state = uiState) {
@@ -76,8 +79,8 @@ fun StarshipPdpScreen(
         }
 
         is StarshipPdpUiState.Error -> ErrorScreen(
-            message = state.message,
-            onRetry = { viewModel.fetchStarshipDetails() }
+            message = stringResource(id = state.error.messageRes()),
+            onRetry = { viewModel.retry() }
         )
 
         is StarshipPdpUiState.Success -> {

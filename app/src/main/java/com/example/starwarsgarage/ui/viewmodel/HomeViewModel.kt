@@ -2,106 +2,45 @@ package com.example.starwarsgarage.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.starwarsgarage.data.local.ShowstopperDataStoreManager
+import com.example.starwarsgarage.domain.model.GarageError
 import com.example.starwarsgarage.domain.model.Starship
-import com.example.starwarsgarage.domain.repository.StarshipRepository
+import com.example.starwarsgarage.domain.repository.StarshipOfTheDayRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class ShowstopperState<T>(
     val item: T? = null,
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val error: GarageError? = null
 )
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val starshipRepository: StarshipRepository,
-    private val showstopperManager: ShowstopperDataStoreManager
+    private val starshipOfTheDayRepository: StarshipOfTheDayRepository
 ) : ViewModel() {
-    private val _starshipState = MutableStateFlow(ShowstopperState<Starship>())
-    val starshipState: StateFlow<ShowstopperState<Starship>> = _starshipState
+    private val _starshipState = MutableStateFlow(ShowstopperState<Starship>(isLoading = true))
+    val starshipState: StateFlow<ShowstopperState<Starship>> = _starshipState.asStateFlow()
 
-    init {
-        loadStarshipOfTheDay()
-    }
+    private var loading: Job? = null
 
+    /** Called by the screen each time it becomes visible, because the day may have changed. */
     fun loadStarshipOfTheDay() {
-        viewModelScope.launch {
-            _starshipState.value = _starshipState.value.copy(isLoading = true, errorMessage = null)
-            if (showstopperManager.isNewStarshipNeeded()) {
-                fetchAndSaveNewStarship()
-            } else {
-                loadSavedStarship()
-            }
-            _starshipState.value = _starshipState.value.copy(isLoading = false)
-        }
-    }
-
-    private suspend fun fetchAndSaveNewStarship() {
-        try {
-            val result = starshipRepository.getRandomStarship()
-
-            result.onSuccess { starship ->
-                if (starship != null) {
-                    showstopperManager.saveDailyStarship(starship.id)
-                    _starshipState.value = _starshipState.value.copy(
-                        item = starship,
-                        errorMessage = null
-                    )
-                } else {
-                    _starshipState.value = _starshipState.value.copy(
-                        errorMessage = "No starship available"
-                    )
-                }
-            }.onFailure { error ->
-                _starshipState.value = _starshipState.value.copy(
-                    errorMessage = "Failed to load starship: ${error.message}"
-                )
-            }
-        } catch (e: Exception) {
-            _starshipState.value = _starshipState.value.copy(
-                errorMessage = "Unexpected error: ${e.message}"
+        if (loading?.isActive == true) return
+        loading = viewModelScope.launch {
+            // A starship that is already visible stays there while the day is checked.
+            _starshipState.update { it.copy(isLoading = it.item == null, error = null) }
+            _starshipState.value = starshipOfTheDayRepository.getStarshipOfTheDay().fold(
+                onSuccess = { ShowstopperState(item = it) },
+                onFailure = { ShowstopperState(error = it as? GarageError ?: GarageError.Unknown(it)) }
             )
         }
     }
 
-
-    private suspend fun loadSavedStarship() {
-        val savedStarshipId = showstopperManager.getDailyStarshipId()
-
-        if (savedStarshipId == null) {
-            fetchAndSaveNewStarship()
-            return
-        }
-        try {
-            val starship = starshipRepository
-                .getStarshipsByIds(setOf(savedStarshipId))
-                .first()
-                .firstOrNull()
-
-            if (starship != null) {
-                _starshipState.value = _starshipState.value.copy(
-                    item = starship,
-                    errorMessage = null
-                )
-            } else {
-                fetchAndSaveNewStarship()
-            }
-        } catch (e: Exception) {
-            fetchAndSaveNewStarship()
-        }
-    }
-
-    fun retryStarship() {
-        loadStarshipOfTheDay()
-    }
-
-    fun clearStarshipError() {
-        _starshipState.value = _starshipState.value.copy(errorMessage = null)
-    }
+    fun clearStarshipError() = _starshipState.update { it.copy(error = null) }
 }
