@@ -23,16 +23,21 @@ class FavoritesViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val falcon = starship("1", "Millennium Falcon")
     private val executor = starship("2", "Executor")
-    private val starships = FakeStarshipRepository(falcon, executor)
+    private val treadable = starship("3", "treadable")
+    private val slaveShip = starship("4", "Zygerrian Slave Ship")
+    private val starships = FakeStarshipRepository(falcon, executor, treadable, slaveShip)
 
     @get:Rule
     val mainDispatcher = MainDispatcherRule(dispatcher)
 
     @Test
-    fun `favorites are sorted by name`() = runTest(dispatcher) {
-        val viewModel = observed(FakeFavoritesRepository("1", "2"))
+    fun `favorites are sorted by name and ignore case`() = runTest(dispatcher) {
+        val viewModel = observed(FakeFavoritesRepository("1", "2", "3", "4"))
 
-        assertEquals(FavoritesUiState.Success(listOf(executor, falcon)), viewModel.uiState.value)
+        assertEquals(
+            FavoritesUiState.Success(listOf(executor, falcon, treadable, slaveShip)),
+            viewModel.uiState.value
+        )
     }
 
     @Test

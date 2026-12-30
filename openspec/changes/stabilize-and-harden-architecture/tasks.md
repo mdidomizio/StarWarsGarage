@@ -58,8 +58,8 @@ Finding IDs refer to [review.md](review.md). "Checks pass" means `./gradlew asse
 
 ## 7. Final integration check
 
-- [ ] 7.1 Run all checks from a clean checkout and verify that they succeed
-- [ ] 7.2 Walk through every scenario in `specs/` on an emulator, online and offline, and record the result in the pull request
+- [x] 7.1 Run all checks from a clean checkout and verify that they succeed
+- [x] 7.2 Walk through every scenario in `specs/` on an emulator, online and offline, and record the result in the pull request
 
 ## Workflow follow-up
 
