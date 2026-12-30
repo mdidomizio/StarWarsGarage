@@ -101,17 +101,10 @@ fun StarshipPdpScreen(
                 item { Spacer(modifier = Modifier.height(16.dp)) }
 
                 item {
-                    if (starship.isPdpLoaded) {
-                        StarshipExpandableDescriptionBlock(
-                            label = stringResource(id = R.string.description_label),
-                            value = starship.description
-                        )
-                    } else {
-                        StarshipDescriptionBlock(
-                            label = stringResource(id = R.string.description_label),
-                            value = starship.description
-                        )
-                    }
+                    StarshipExpandableDescriptionBlock(
+                        label = stringResource(id = R.string.description_label),
+                        value = starship.description
+                    )
                 }
 
                 if (starship.isPdpLoaded) {

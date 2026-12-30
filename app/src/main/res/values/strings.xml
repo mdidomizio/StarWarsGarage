@@ -2,12 +2,10 @@
     <string name="app_name">StarWarsGarage</string>
     <string name="starship_catalog_title">Starship Catalog</string>
     <string name="error_fetching_starships">Error fetching starships</string>
-    <string name="error_fetching_starship_details">Error fetching starship details</string>
     <string name="error_no_connection">Could not connect. Check your internet connection and try again.</string>
     <string name="error_starship_not_found">This starship could not be found.</string>
     <string name="error_unknown">Something went wrong. Please try again.</string>
     <string name="back_button_content_description">Back</string>
-    <string name="name_label">Name</string>
     <string name="model_label">Model</string>
     <string name="manufacturer_label">Manufacturer</string>
     <string name="cost_label">Cost</string>
@@ -45,7 +43,6 @@
     <string name="home_screen_subtitle">The best place to find your next starship</string>
     <string name="retry_button_text">Retry</string>
     <string name="starship_image_description">Image of %1$s</string>
-    <string name="no_description_available">No description available</string>
     <string name="description_label">Description</string>
     <string name="favorites_title">My Garage</string>
     <string name="no_favorites_yet">Your garage is empty now.\nTap the rocket icon on a starship to add it to your garage.</string>

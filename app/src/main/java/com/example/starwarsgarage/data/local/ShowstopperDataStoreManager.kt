@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** [day] is the local midnight, in milliseconds, of the day the starship was chosen. */
+/** [day] is the local date the starship was chosen, in days since 1970-01-01. */
 data class DailyStarship(val day: Long, val id: String)
 
 @Singleton

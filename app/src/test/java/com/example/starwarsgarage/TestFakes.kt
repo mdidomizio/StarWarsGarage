@@ -24,6 +24,7 @@ class FakeStarshipRepository(vararg val ships: Starship) : StarshipRepository {
     var failure: Exception? = null
     var findByIdFailure: Exception? = null
     var sync = CompletableDeferred(Result.success(Unit))
+    val withTechnicalData = CompletableDeferred<Starship>()
     val queries = mutableListOf<String>()
     var randomPicks = 0
 
@@ -34,8 +35,11 @@ class FakeStarshipRepository(vararg val ships: Starship) : StarshipRepository {
 
     override suspend fun syncCatalog() = sync.await()
 
-    override suspend fun getStarshipDetailsById(id: String): Result<Starship> =
-        runCatching { failure?.let { throw it }; ships.first { it.id == id } }
+    override fun getStarshipDetailsById(id: String): Flow<Starship> = flow {
+        failure?.let { throw it }
+        emit(ships.first { it.id == id })
+        emit(withTechnicalData.await())
+    }
 
     override fun getStarshipsByIds(ids: Set<String>): Flow<List<Starship>> = flow {
         (failure ?: findByIdFailure)?.let { throw it }

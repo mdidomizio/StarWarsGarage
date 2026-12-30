@@ -7,7 +7,8 @@ import com.example.starwarsgarage.data.resultOf
 import com.example.starwarsgarage.domain.model.Starship
 import com.example.starwarsgarage.domain.repository.StarshipOfTheDayRepository
 import com.example.starwarsgarage.domain.repository.StarshipRepository
-import java.util.Calendar
+import java.util.TimeZone
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first
@@ -25,8 +26,8 @@ class StarshipOfTheDayRepositoryImpl @Inject constructor(
 
     override suspend fun getStarshipOfTheDay(): Result<Starship> = mutex.withLock {
         resultOf {
-            val today = startOfToday()
-            val savedId = store.getDailyStarship()?.takeIf { it.day >= today }?.id
+            val today = localDay()
+            val savedId = store.getDailyStarship()?.takeIf { it.day == today }?.id
             // Throws when the saved starship cannot be loaded, so that a failure never replaces it.
             // It is only missing here if it no longer exists in the catalog.
             val saved = savedId?.let { starshipRepository.getStarshipsByIds(setOf(it)).first().firstOrNull() }
@@ -35,11 +36,9 @@ class StarshipOfTheDayRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun startOfToday(): Long = Calendar.getInstance().apply {
-        timeInMillis = clock.nowMillis()
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }.timeInMillis
+    // The number of the local date, so that it does not depend on the time zone it was saved in.
+    private fun localDay(): Long {
+        val now = clock.nowMillis()
+        return TimeUnit.MILLISECONDS.toDays(now + TimeZone.getDefault().getOffset(now))
+    }
 }

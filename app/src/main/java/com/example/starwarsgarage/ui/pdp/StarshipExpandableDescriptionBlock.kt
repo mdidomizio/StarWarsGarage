@@ -31,7 +31,7 @@ fun StarshipExpandableDescriptionBlock(
     value: String?,
     modifier: Modifier = Modifier
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(true) }
 
     Column(
         modifier = modifier

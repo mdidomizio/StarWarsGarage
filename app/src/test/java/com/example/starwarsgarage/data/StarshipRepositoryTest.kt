@@ -13,6 +13,7 @@ import com.example.starwarsgarage.domain.model.GarageError
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -141,7 +142,7 @@ class StarshipRepositoryTest {
     fun `null body for an unknown id is a failure`() = runBlocking {
         enqueue("null")
 
-        assertTrue(repository.getStarshipDetailsById("x").exceptionOrNull() is GarageError.NotFound)
+        assertTrue(runCatching { repository.getStarshipDetailsById("x").first() }.exceptionOrNull() is GarageError.NotFound)
     }
 
     @Test
@@ -149,7 +150,7 @@ class StarshipRepositoryTest {
         save("Executor")
         enqueue("""{"model":"Executor-class star dreadnought","starship_class":"Star dreadnought"}""")
 
-        val starship = repository.getStarshipDetailsById("Executor").getOrThrow()
+        val starship = repository.getStarshipDetailsById("Executor").last()
 
         assertEquals("/starships/15", server.takeRequest().path)
         assertEquals("Executor-class star dreadnought", starship.model)
@@ -162,8 +163,8 @@ class StarshipRepositoryTest {
         enqueue("""{"model":"Twin Ion Engine/Ln Starfighter","vehicle_class":"starfighter"}""")
         enqueue("""{"model":"Twin Ion Engine Interceptor","vehicle_class":"starfighter"}""")
 
-        val fighter = repository.getStarshipDetailsById("TIE Fighter").getOrThrow()
-        val interceptor = repository.getStarshipDetailsById("TIE Interceptor").getOrThrow()
+        val fighter = repository.getStarshipDetailsById("TIE Fighter").last()
+        val interceptor = repository.getStarshipDetailsById("TIE Interceptor").last()
 
         assertEquals("/vehicles/8", server.takeRequest().path)
         assertEquals("/vehicles/26", server.takeRequest().path)
@@ -177,17 +178,27 @@ class StarshipRepositoryTest {
         save("Executor")
         server.enqueue(MockResponse().setResponseCode(500))
 
-        val starship = repository.getStarshipDetailsById("Executor").getOrThrow()
+        val starship = repository.getStarshipDetailsById("Executor").last()
 
         assertEquals("Executor", starship.name)
         assertFalse(starship.isPdpLoaded)
     }
 
     @Test
+    fun `saved starship is shown before the technical source is asked`() = runBlocking {
+        save("Executor")
+
+        val starship = repository.getStarshipDetailsById("Executor").first()
+
+        assertEquals("Executor", starship.name)
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
     fun `starship that is not saved is loaded from the catalog source`() = runBlocking {
         enqueue("""{"_id":"1","name":"AT-DT walker","description":"d","image":"i"}""")
 
-        assertEquals("AT-DT walker", repository.getStarshipDetailsById("1").getOrThrow().name)
+        assertEquals("AT-DT walker", repository.getStarshipDetailsById("1").last().name)
         assertEquals("/api/v1/vehicles/1", server.takeRequest().path)
     }
 
@@ -195,7 +206,7 @@ class StarshipRepositoryTest {
     fun `connection problems are reported as such`() = runBlocking {
         server.shutdown()
 
-        assertTrue(repository.getStarshipDetailsById("x").exceptionOrNull() is GarageError.NoConnection)
+        assertTrue(runCatching { repository.getStarshipDetailsById("x").first() }.exceptionOrNull() is GarageError.NoConnection)
         assertTrue(repository.getRandomStarship().exceptionOrNull() is GarageError.NoConnection)
     }
 
