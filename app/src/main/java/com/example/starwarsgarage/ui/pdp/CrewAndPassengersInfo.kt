@@ -57,7 +57,7 @@ fun InfoCard(
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = value ?: "N/A",
+            text = value ?: stringResource(id = R.string.value_not_available),
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Default,

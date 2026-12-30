@@ -21,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.example.starwarsgarage.domain.model.Starship
-import com.example.starwarsgarage.ui.pdp.StarshipImage
+import com.example.starwarsgarage.ui.GarageImage
 import com.example.starwarsgarage.ui.theme.starJediFontFamily
 
 @Composable
@@ -45,8 +45,9 @@ fun StarshipBasicCard(
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                StarshipImage(
-                    starship = starship,
+                GarageImage(
+                    name = starship.name,
+                    imageUrl = starship.image,
                     modifier = Modifier
                         .size(100.dp)
                         .clip(

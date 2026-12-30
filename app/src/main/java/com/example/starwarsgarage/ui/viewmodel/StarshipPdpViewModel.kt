@@ -7,7 +7,7 @@ import com.example.starwarsgarage.domain.model.GarageError
 import com.example.starwarsgarage.domain.model.Starship
 import com.example.starwarsgarage.domain.repository.FavoritesRepository
 import com.example.starwarsgarage.domain.repository.StarshipRepository
-import com.example.starwarsgarage.navigation.AppDestinations.STARSHIP_ID_KEY
+import com.example.starwarsgarage.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -40,7 +40,7 @@ class StarshipPdpViewModel @Inject constructor(
     private val repository: StarshipRepository,
     private val favoritesRepository: FavoritesRepository
 ) : ViewModel() {
-    private val starshipId: String = savedStateHandle.get<String>(STARSHIP_ID_KEY)!!
+    private val starshipId: String = savedStateHandle.get<String>(Screen.Pdp.STARSHIP_ID_KEY)!!
     private val attempt = MutableStateFlow(0)
 
     // Each attempt replaces the previous one, so only one favorites collector is ever active.

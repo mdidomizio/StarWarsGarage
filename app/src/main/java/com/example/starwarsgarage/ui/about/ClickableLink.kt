@@ -5,7 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,7 +35,7 @@ fun ClickableLink(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(40.dp)
+            .heightIn(min = 40.dp)
             .clickable { onUrlClick(url) }
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -55,10 +55,7 @@ fun ClickableLink(
             fontFamily = FontFamily.Default,
             color = MaterialTheme.colorScheme.primary,
             textDecoration = TextDecoration.Underline,
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .clickable { onUrlClick(url) }
+            modifier = Modifier.padding(horizontal = 16.dp)
         )
     }
 }

@@ -43,6 +43,15 @@
     <string name="home_screen_subtitle">The best place to find your next starship</string>
     <string name="retry_button_text">Retry</string>
     <string name="starship_image_description">Image of %1$s</string>
+    <string name="image_unavailable_description">No image of %1$s available</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_catalog">Catalog</string>
+    <string name="showstopper_driver_title">Driver of the Day:</string>
+    <string name="showstopper_driver_name">Han Solo</string>
+    <string name="value_not_available">N/A</string>
+    <string name="expand_description">Expand</string>
+    <string name="collapse_description">Collapse</string>
+    <string name="about_no_app_for_link">No app found to open this link.</string>
     <string name="description_label">Description</string>
     <string name="favorites_title">My Garage</string>
     <string name="no_favorites_yet">Your garage is empty now.\nTap the rocket icon on a starship to add it to your garage.</string>

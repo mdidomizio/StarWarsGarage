@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -18,7 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.example.starwarsgarage.domain.model.Starship
-import com.example.starwarsgarage.ui.pdp.StarshipImage
+import com.example.starwarsgarage.ui.GarageImage
 import com.example.starwarsgarage.ui.theme.starJediFontFamily
 
 @Composable
@@ -41,8 +40,9 @@ fun StarshipExtendedCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer)
     ) {
         Column {
-            StarshipImage(
-                starship,
+            GarageImage(
+                name = starship.name,
+                imageUrl = starship.image,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(150.dp)
@@ -60,14 +60,13 @@ fun StarshipExtendedCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    starship.name?.let {
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontFamily = starJediFontFamily
-                        )
-                    }
-                    Spacer(Modifier.weight(1f))
+                    // Takes only the space that is left, so that a long name cannot push the button out.
+                    Text(
+                        text = starship.name.orEmpty(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontFamily = starJediFontFamily,
+                        modifier = Modifier.weight(1f)
+                    )
                     FavoriteIconButton(
                         isFavorite = isFavorite,
                         onToggleFavourite = onToggleFavourite,

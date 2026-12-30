@@ -37,16 +37,16 @@ Finding IDs refer to [review.md](review.md). "Checks pass" means `./gradlew asse
 
 ## 5. Clean layer boundaries and screens (Medium: A4, A6, A7, A9, A10, B9 to B12, B15, C2 to C6, C9)
 
-- [ ] 5.1 Remove JSON annotations and unused fields from the domain model, add `hasExtendedDetails`, and move the detail map to the data layer; verify that `domain` imports no Moshi and `ui` imports nothing from `data`
-- [ ] 5.2 Replace `SharedViewModel` with `GarageTopBar` (D6); verify with Compose tests that Details shows a back button while loading and on error
-- [ ] 5.3 Pass navigation callbacks instead of `NavController`, use one route definition, and save and restore bottom bar state; verify that the catalog scroll position returns
-- [ ] 5.4 Use the ViewModel's query as the only search state; verify with a state restoration test
-- [ ] 5.5 Merge the image composables into one with loading, success and error states; verify with a Compose test for a failing image
-- [ ] 5.6 Move all visible text to string resources and map typed errors to them; verify by searching `ui` for remaining string literals
-- [ ] 5.7 Handle links that no app can open; verify with a test
-- [ ] 5.8 Correct accessibility: decorative images, favorite state, scrollable Home, non-clickable driver card; verify with semantics tests and in landscape at the largest font size
-- [ ] 5.9 Move the search field and pull to refresh to Material 3, remove Material 2, and use lifecycle-aware collection; verify that checks pass and the five screens match the README screenshots
-- [ ] 5.10 Update the architecture section of `CLAUDE.md` and README and verify that every class they name exists
+- [x] 5.1 Remove JSON annotations and unused fields from the domain model, add `hasExtendedDetails`, and move the detail map to the data layer; verify that `domain` imports no Moshi and `ui` imports nothing from `data`
+- [x] 5.2 Replace `SharedViewModel` with `GarageTopBar` (D6); verify with Compose tests that Details shows a back button while loading and on error
+- [x] 5.3 Pass navigation callbacks instead of `NavController`, use one route definition, and save and restore bottom bar state; verify that the catalog scroll position returns
+- [x] 5.4 Use the ViewModel's query as the only search state; verify with a state restoration test
+- [x] 5.5 Merge the image composables into one with loading, success and error states; verify with a Compose test for a failing image
+- [x] 5.6 Move all visible text to string resources and map typed errors to them; verify by searching `ui` for remaining string literals
+- [x] 5.7 Handle links that no app can open; verify with a test
+- [x] 5.8 Correct accessibility: decorative images, favorite state, scrollable Home, non-clickable driver card; verify with semantics tests and in landscape at the largest font size
+- [x] 5.9 Move the search field and pull to refresh to Material 3, remove Material 2, and use lifecycle-aware collection; verify that checks pass and the five screens match the README screenshots
+- [x] 5.10 Update the architecture section of `CLAUDE.md` and README and verify that every class they name exists
 
 ## 6. Release safety and hygiene (S1 to S3, S5, C1, C7, C8, C10)
 

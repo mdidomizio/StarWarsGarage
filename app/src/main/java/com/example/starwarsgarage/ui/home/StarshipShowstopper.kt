@@ -12,10 +12,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavHost
 import com.example.starwarsgarage.R
 import com.example.starwarsgarage.domain.model.Starship
-import com.example.starwarsgarage.ui.pdp.StarshipImage
+import com.example.starwarsgarage.ui.GarageImage
 import com.example.starwarsgarage.ui.theme.starJediFontFamily
 
 @Composable
@@ -28,8 +27,9 @@ fun StarshipShowstopper(
         modifier = modifier,
         title = stringResource(id = R.string.showstopper_starship_title),
         imageContent = {
-            StarshipImage(
-                starship = starship,
+            GarageImage(
+                name = starship.name,
+                imageUrl = starship.image,
                 modifier = Modifier
                     .size(150.dp)
                     .clip(
