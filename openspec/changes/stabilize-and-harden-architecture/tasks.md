@@ -50,11 +50,11 @@ Finding IDs refer to [review.md](review.md). "Checks pass" means `./gradlew asse
 
 ## 6. Release safety and hygiene (S1 to S3, S5, C1, C7, C8, C10)
 
-- [ ] 6.1 Limit HTTP logging and Timber's debug tree to debug builds; verify that a release build logs no network content
-- [ ] 6.2 Move all dependencies and plugins into the version catalog with the versions now in use; verify that the resolved dependency list is unchanged
-- [ ] 6.3 Remove dead code, unused imports and resources, the tracked `.kotlin` log and the stray mipmap folder; verify that checks pass with fewer than the 96 baseline lint warnings
-- [ ] 6.4 Remove the unused backup rules and show the build's version on About; verify on the About screen
-- [ ] 6.5 Generate Moshi adapters, then enable R8 (D9); verify that a release build loads the catalog, details and favorites
+- [x] 6.1 Limit HTTP logging and Timber's debug tree to debug builds; verify that a release build logs no network content
+- [x] 6.2 Move all dependencies and plugins into the version catalog with the versions now in use; verify that the resolved dependency list is unchanged
+- [x] 6.3 Remove dead code, unused imports and resources, the tracked `.kotlin` log and the stray mipmap folder; verify that checks pass with fewer than the 96 baseline lint warnings
+- [x] 6.4 Remove the unused backup rules and show the build's version on About; verify on the About screen
+- [x] 6.5 Generate Moshi adapters, then enable R8 (D9); verify that a release build loads the catalog, details and favorites
 
 ## 7. Final integration check
 

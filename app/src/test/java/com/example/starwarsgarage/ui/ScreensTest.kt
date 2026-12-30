@@ -43,6 +43,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.starwarsgarage.BuildConfig
 import com.example.starwarsgarage.FakeFavoritesRepository
 import com.example.starwarsgarage.FakeStarshipOfTheDayRepository
 import com.example.starwarsgarage.FakeStarshipRepository
@@ -350,6 +351,7 @@ class ScreensTest {
 
         waitForText("LinkedIn")
         waitForText("Api 2: Swapi")
+        compose.onNodeWithText("Star Wars Garage - Version ${BuildConfig.VERSION_NAME}").assertExists()
     }
 
     @Test

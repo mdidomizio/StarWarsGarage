@@ -1,5 +1,6 @@
 package com.example.starwarsgarage.di
 
+import com.example.starwarsgarage.BuildConfig
 import com.example.starwarsgarage.data.remote.api.StarshipApi
 import com.example.starwarsgarage.data.remote.api.StarshipVehicleDetailsApi
 import com.squareup.moshi.Moshi
@@ -34,9 +35,12 @@ object NetworkModule {
     @Singleton
     fun provideOkHttpClient(): OkHttpClient {
         return OkHttpClient.Builder()
-            .addInterceptor(HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.BODY
-            })
+            .apply {
+                // Requests and responses must never reach the log of a release build.
+                if (BuildConfig.DEBUG) {
+                    addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
+                }
+            }
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(10, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)

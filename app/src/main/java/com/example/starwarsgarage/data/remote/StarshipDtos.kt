@@ -1,10 +1,12 @@
 package com.example.starwarsgarage.data.remote
 
 import com.squareup.moshi.Json
+import com.squareup.moshi.JsonClass
 
 // Data Transfer Object (DTO) design pattern
 
 // BASE_URL_STARSHIP = https://starwars-databank-server.onrender.com/
+@JsonClass(generateAdapter = true)
 data class StarshipBasic(
     @property:Json(name = "_id") val id: String,
     val name: String,
@@ -14,6 +16,7 @@ data class StarshipBasic(
 
 
 // BASE_URL_STARSHIP_VEHICLE_DETAILS = https://swapi.info/api/
+@JsonClass(generateAdapter = true)
 data class StarshipDetails(
     val model: String?,
     val manufacturer: String?,
@@ -31,14 +34,12 @@ data class StarshipDetails(
     @property:Json(name = "vehicle_class") val vehicleClass: String?
 )
 
+@JsonClass(generateAdapter = true)
 data class StarshipListInfo(
-    val total: Int?,
-    val page: Int?,
-    val limit: Int?,
-    val next: String?,
-    val prev: String?
+    val next: String?
 )
 
+@JsonClass(generateAdapter = true)
 data class StarshipResponse(
     val info: StarshipListInfo,
     val data: List<StarshipBasic>
