@@ -17,7 +17,7 @@ fun AppNavigation(
     navController: NavHostController,
     modifier: Modifier = Modifier
 ) {
-    val openDetails = { starshipId: String -> navController.navigate(Screen.Pdp.createRoute(starshipId)) }
+    val openDetails = { starshipId: String -> navController.openDetails(starshipId) }
 
     NavHost(
         navController = navController,

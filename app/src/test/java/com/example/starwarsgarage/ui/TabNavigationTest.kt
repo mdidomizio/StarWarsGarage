@@ -4,10 +4,12 @@ import android.app.Application
 import android.content.ComponentName
 import android.os.Looper
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -25,6 +28,7 @@ import com.example.starwarsgarage.FakeFavoritesRepository
 import com.example.starwarsgarage.FakeStarshipRepository
 import com.example.starwarsgarage.navigation.Screen
 import com.example.starwarsgarage.navigation.closeDetails
+import com.example.starwarsgarage.navigation.openDetails
 import com.example.starwarsgarage.starship
 import com.example.starwarsgarage.ui.catalog.StarshipsCatalogScreen
 import com.example.starwarsgarage.ui.theme.StarWarsGarageTheme
@@ -71,10 +75,11 @@ class TabNavigationTest {
                     composable(Screen.Catalog.route) {
                         StarshipsCatalogScreen(
                             viewModel { StarshipsCatalogViewModel(starships, FakeFavoritesRepository()) },
-                            onStarshipClick = { navController.navigate(Screen.Pdp.createRoute(it)) }
+                            onStarshipClick = { navController.openDetails(it) }
                         )
                     }
-                    composable(Screen.Pdp.route) { Text("Details content") }
+                    // As tall as the real page, or a second tap would miss the catalog below it.
+                    composable(Screen.Pdp.route) { Text("Details content", Modifier.fillMaxSize()) }
                     composable(Screen.About.route) { Text("About content") }
                 }
             }
@@ -116,8 +121,25 @@ class TabNavigationTest {
     }
 
     @Test
+    fun `double tap on a card opens details once`() {
+        tab("Catalog")
+        waitForText("Ship 0")
+        compose.onNodeWithText("Ship 5").performTouchInput {
+            click()
+            advanceEventTime(150)
+            click()
+        }
+        waitForText("Details content")
+
+        tab("Catalog")
+
+        waitForText("Ship 0")
+        assertEquals(Screen.Catalog.route, navController.currentDestination?.route)
+    }
+
+    @Test
     fun `home tab closes the details that were opened from home`() {
-        compose.runOnUiThread { navController.navigate(Screen.Pdp.createRoute("1")) }
+        compose.runOnUiThread { navController.openDetails("1") }
         waitForText("Details content")
 
         tab("Home")
@@ -128,7 +150,7 @@ class TabNavigationTest {
 
     @Test
     fun `leaving details twice keeps the screen below`() {
-        compose.runOnUiThread { navController.navigate(Screen.Pdp.createRoute("1")) }
+        compose.runOnUiThread { navController.openDetails("1") }
         waitForText("Details content")
 
         compose.runOnUiThread { repeat(2) { navController.closeDetails() } }
