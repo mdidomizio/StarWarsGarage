@@ -29,11 +29,11 @@ Finding IDs refer to [review.md](review.md). "Checks pass" means `./gradlew asse
 
 ## 4. Correct Home and Details (High: B6, B7, B8, B13, B14, A5, A8)
 
-- [ ] 4.1 Add the suspend-call helper and typed errors (D7) and use them in all repositories; verify with a test that cancellation is rethrown
-- [ ] 4.2 Add `StarshipOfTheDayRepository` (D5); verify with a fake clock for same day, next day, offline and first open
-- [ ] 4.3 Make `HomeViewModel` use it and load once; verify with a test that first open chooses exactly one starship
-- [ ] 4.4 Let the detail map name a SWAPI collection and correct both TIE entries (D4); verify with a test per collection and by opening both ships
-- [ ] 4.5 Load details from Room first and combine them with favorites in one flow (D3); verify with tests for retry, technical source down and unknown ID
+- [x] 4.1 Add the suspend-call helper and typed errors (D7) and use them in all repositories; verify with a test that cancellation is rethrown
+- [x] 4.2 Add `StarshipOfTheDayRepository` (D5); verify with a fake clock for same day, next day, offline and first open
+- [x] 4.3 Make `HomeViewModel` use it and load once; verify with a test that first open chooses exactly one starship
+- [x] 4.4 Let the detail map name a SWAPI collection and correct both TIE entries (D4); verify with a test per collection and by opening both ships
+- [x] 4.5 Load details from Room first and combine them with favorites in one flow (D3); verify with tests for retry, technical source down and unknown ID
 
 ## 5. Clean layer boundaries and screens (Medium: A4, A6, A7, A9, A10, B9 to B12, B15, C2 to C6, C9)
 

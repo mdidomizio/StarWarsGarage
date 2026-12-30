@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.sp
 import com.example.starwarsgarage.domain.model.Starship
 import com.example.starwarsgarage.ui.viewmodel.ShowstopperState
 import com.example.starwarsgarage.R
+import com.example.starwarsgarage.ui.messageRes
 
 @Composable
 fun StarshipShowstopperContainer(
@@ -22,9 +23,9 @@ fun StarshipShowstopperContainer(
         state.isLoading -> {
             StarshipShowstopperLoadingView()
         }
-        state.errorMessage != null -> {
+        state.error != null -> {
             StarshipShowstopperErrorView(
-                errorMessage = state.errorMessage,
+                errorMessage = stringResource(id = state.error.messageRes()),
                 onRetry = onRetry,
                 onDismiss = onDismiss
             )

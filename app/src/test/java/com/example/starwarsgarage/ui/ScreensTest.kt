@@ -5,18 +5,25 @@ import android.content.ComponentName
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.compose.rememberNavController
 import com.example.starwarsgarage.FakeFavoritesRepository
+import com.example.starwarsgarage.FakeStarshipOfTheDayRepository
 import com.example.starwarsgarage.FakeStarshipRepository
-import com.example.starwarsgarage.data.local.ShowstopperDataStoreManager
+import com.example.starwarsgarage.domain.model.GarageError
 import com.example.starwarsgarage.starship
 import com.example.starwarsgarage.ui.about.AboutScreen
 import com.example.starwarsgarage.ui.catalog.StarshipsCatalogScreen
@@ -31,8 +38,8 @@ import com.example.starwarsgarage.ui.viewmodel.StarshipPdpViewModel
 import com.example.starwarsgarage.ui.viewmodel.StarshipsCatalogViewModel
 import java.io.IOException
 import java.time.Duration
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -51,6 +58,12 @@ class ScreensTest {
     private val starships = FakeStarshipRepository(falcon, walker)
     private val favorites = FakeFavoritesRepository("1")
     private val shared = SharedViewModel()
+    private val daily = FakeStarshipOfTheDayRepository(Result.success(falcon))
+
+    private class TestLifecycleOwner : LifecycleOwner {
+        val registry = LifecycleRegistry(this).apply { currentState = Lifecycle.State.RESUMED }
+        override val lifecycle: Lifecycle = registry
+    }
 
     // The Compose test manifest is debug only; this lets the tests run for release too.
     @get:Rule(order = 0)
@@ -67,13 +80,47 @@ class ScreensTest {
 
     @Test
     fun `home shows the starship of the day`() {
-        val store = ShowstopperDataStoreManager(RuntimeEnvironment.getApplication())
-        runBlocking { store.saveDailyStarship("1") }
-        val viewModel = HomeViewModel(starships, store)
+        val viewModel = HomeViewModel(daily)
         show { HomeScreen(rememberNavController(), sharedViewModel = shared, homeViewModel = viewModel) }
 
         waitForText("Millennium Falcon")
         waitForText("Han Solo")
+        assertEquals(1, daily.calls)
+    }
+
+    @Test
+    fun `home checks the day again when it comes back to the front`() {
+        val owner = TestLifecycleOwner()
+        val viewModel = HomeViewModel(daily)
+        show {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                HomeScreen(rememberNavController(), sharedViewModel = shared, homeViewModel = viewModel)
+            }
+        }
+        waitForText("Millennium Falcon")
+
+        daily.result = Result.success(walker)
+        compose.runOnUiThread {
+            owner.registry.currentState = Lifecycle.State.CREATED
+            owner.registry.currentState = Lifecycle.State.RESUMED
+        }
+
+        waitForText("AT-DT walker")
+        assertEquals(2, daily.calls)
+    }
+
+    @Test
+    fun `home explains an error and can retry`() {
+        daily.result = Result.failure(GarageError.NoConnection())
+        val viewModel = HomeViewModel(daily)
+        show { HomeScreen(rememberNavController(), sharedViewModel = shared, homeViewModel = viewModel) }
+        waitForText("Could not connect", substring = true)
+        waitForText("Dismiss")
+
+        daily.result = Result.success(falcon)
+        compose.onNodeWithText("Retry").performClick()
+
+        waitForText("Millennium Falcon")
     }
 
     @Test
@@ -96,6 +143,17 @@ class ScreensTest {
 
         waitForText("YT-1300 light freighter")
         assertEquals("Millennium Falcon", shared.topAppBarState.value.title)
+    }
+
+    @Test
+    fun `unknown starship shows a readable error and a way back`() {
+        starships.failure = GarageError.NotFound()
+        val viewModel =
+            StarshipPdpViewModel(SavedStateHandle(mapOf("starshipId" to "9")), starships, favorites)
+        show { StarshipPdpScreen(viewModel, rememberNavController(), sharedViewModel = shared) }
+
+        waitForText("This starship could not be found.")
+        assertNotNull(shared.topAppBarState.value.navigationIcon)
     }
 
     @Test

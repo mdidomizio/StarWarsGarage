@@ -9,6 +9,7 @@ import com.example.starwarsgarage.data.remote.api.StarshipApi
 import com.example.starwarsgarage.data.remote.api.StarshipVehicleDetailsApi
 import com.example.starwarsgarage.data.repository.StarshipRepositoryImpl
 import com.example.starwarsgarage.di.AppModule
+import com.example.starwarsgarage.domain.model.GarageError
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
@@ -17,6 +18,7 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -139,7 +141,78 @@ class StarshipRepositoryTest {
     fun `null body for an unknown id is a failure`() = runBlocking {
         enqueue("null")
 
-        assertTrue(repository.getStarshipDetailsById("x").exceptionOrNull() is NoSuchElementException)
+        assertTrue(repository.getStarshipDetailsById("x").exceptionOrNull() is GarageError.NotFound)
+    }
+
+    @Test
+    fun `technical data comes from the starships collection`() = runBlocking {
+        save("Executor")
+        enqueue("""{"model":"Executor-class star dreadnought","starship_class":"Star dreadnought"}""")
+
+        val starship = repository.getStarshipDetailsById("Executor").getOrThrow()
+
+        assertEquals("/starships/15", server.takeRequest().path)
+        assertEquals("Executor-class star dreadnought", starship.model)
+        assertEquals("Star dreadnought", starship.starshipClass)
+    }
+
+    @Test
+    fun `technical data comes from the vehicles collection for TIE ships`() = runBlocking {
+        save("TIE Fighter", "TIE Interceptor")
+        enqueue("""{"model":"Twin Ion Engine/Ln Starfighter","vehicle_class":"starfighter"}""")
+        enqueue("""{"model":"Twin Ion Engine Interceptor","vehicle_class":"starfighter"}""")
+
+        val fighter = repository.getStarshipDetailsById("TIE Fighter").getOrThrow()
+        val interceptor = repository.getStarshipDetailsById("TIE Interceptor").getOrThrow()
+
+        assertEquals("/vehicles/8", server.takeRequest().path)
+        assertEquals("/vehicles/26", server.takeRequest().path)
+        assertEquals("Twin Ion Engine/Ln Starfighter", fighter.model)
+        assertEquals("starfighter", fighter.starshipClass)
+        assertEquals("Twin Ion Engine Interceptor", interceptor.model)
+    }
+
+    @Test
+    fun `saved starship is shown when the technical source is down`() = runBlocking {
+        save("Executor")
+        server.enqueue(MockResponse().setResponseCode(500))
+
+        val starship = repository.getStarshipDetailsById("Executor").getOrThrow()
+
+        assertEquals("Executor", starship.name)
+        assertFalse(starship.isPdpLoaded)
+    }
+
+    @Test
+    fun `starship that is not saved is loaded from the catalog source`() = runBlocking {
+        enqueue("""{"_id":"1","name":"AT-DT walker","description":"d","image":"i"}""")
+
+        assertEquals("AT-DT walker", repository.getStarshipDetailsById("1").getOrThrow().name)
+        assertEquals("/api/v1/vehicles/1", server.takeRequest().path)
+    }
+
+    @Test
+    fun `connection problems are reported as such`() = runBlocking {
+        server.shutdown()
+
+        assertTrue(repository.getStarshipDetailsById("x").exceptionOrNull() is GarageError.NoConnection)
+        assertTrue(repository.getRandomStarship().exceptionOrNull() is GarageError.NoConnection)
+    }
+
+    @Test
+    fun `random starship comes from the saved catalog`() = runBlocking {
+        save("Executor")
+
+        assertEquals("Executor", repository.getRandomStarship().getOrThrow().name)
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun `random starship loads the catalog first when nothing is saved`() = runBlocking {
+        enqueuePage("Executor", next = false)
+
+        assertEquals("Executor", repository.getRandomStarship().getOrThrow().name)
+        assertEquals(1, server.requestCount)
     }
 
     @Test

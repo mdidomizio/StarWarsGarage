@@ -17,6 +17,9 @@ interface StarshipDao {
     @Query("SELECT * FROM starship_items WHERE id IN (:ids)")
     fun getByIds(ids: Set<String>): Flow<List<StarshipItemEntity>>
 
+    @Query("SELECT * FROM starship_items ORDER BY RANDOM() LIMIT 1")
+    suspend fun getRandom(): StarshipItemEntity?
+
     @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
     suspend fun insertAll(items: List<StarshipItemEntity>)
 

@@ -9,5 +9,5 @@ interface StarshipRepository {
     suspend fun syncCatalog(): Result<Unit>
     suspend fun getStarshipDetailsById(id: String): Result<Starship>
     fun getStarshipsByIds(ids: Set<String>): Flow<List<Starship>>
-    suspend fun getRandomStarship(): Result<Starship?>
+    suspend fun getRandomStarship(): Result<Starship>
 }

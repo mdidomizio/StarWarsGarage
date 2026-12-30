@@ -34,9 +34,9 @@ Clean architecture with three layers: `data`, `domain`, `ui`. DI is handled by H
 
 **Two remote APIs** are used together and bridged via `STARSHIP_ID_MAP`:
 - `StarshipApi` → `https://starwars-databank-server.onrender.com/api/v1/vehicles` — provides basic starship info (id, name, description, image). This is the catalog source.
-- `StarshipVehicleDetailsApi` → `https://swapi.info/api/` — provides technical details (model, crew, hyperdrive rating, etc.). Only queried for the PDP screen.
+- `StarshipVehicleDetailsApi` → `https://swapi.info/api/` — provides technical details (model, crew, hyperdrive rating, etc.). Only queried for the PDP screen. A record is in its `starships` or `vehicles` collection.
 
-The `STARSHIP_ID_MAP` in `domain/model/STARSHIP_ID_MAP.kt` maps a starship name (from the first API) to its numeric ID in the second API. Only starships present in this map get extended detail cards in the catalog and full detail pages.
+The `STARSHIP_ID_MAP` in `domain/model/STARSHIP_ID_MAP.kt` maps a starship name (from the first API) to its `SwapiRecord` (collection and ID) in the second API. Only starships present in this map get extended detail cards in the catalog and full detail pages.
 
 **Room database** (`StarWarsDatabase`) is at version 4 and has two entities:
 - `StarshipItemEntity` — cached catalog items (populated by `StarshipRepository.syncCatalog()`)
@@ -48,11 +48,15 @@ Favorites are user data, so never add `fallbackToDestructiveMigration()`. Every 
 
 **Catalog loading:** `syncCatalog()` downloads the whole catalog and replaces the `starship_items` table in one transaction. A failed or empty download leaves the saved data untouched. The UI only reads from Room, through Paging 3 and `StarshipDao.pagingSource(query)`, which serves both browsing and search.
 
-**DataStore** (`ShowstopperDataStoreManager`) persists the "starship of the day" ID and the last fetch timestamp to avoid re-fetching on every app open.
+**DataStore** (`ShowstopperDataStoreManager`) saves the "starship of the day" ID and its day. `StarshipOfTheDayRepository` owns the rule: one random starship from Room per local day, never replaced because of a loading failure. Its `Clock` is injected so that tests can change the day.
+
+**Details** come from Room first, or from the catalog API if the starship is not saved. Technical data is added when it loads; without it the page still shows the image and description.
+
+**Errors:** wrap suspend calls in repositories in `resultOf`. It returns failures as `GarageError` and never swallows cancellation. Home and PDP turn them into text with `GarageError.messageRes()`.
 
 ### Domain Layer
 
-`StarshipRepository` and `FavoritesRepository` interfaces defined here. The `Starship` domain model aggregates fields from both APIs; `isPdpLoaded` is `true` only when detail data from swapi.info was successfully merged.
+`StarshipRepository`, `StarshipOfTheDayRepository` and `FavoritesRepository` interfaces defined here. The `Starship` domain model aggregates fields from both APIs; `isPdpLoaded` is `true` only when detail data from swapi.info was successfully merged.
 
 ### UI Layer
 
@@ -74,7 +78,7 @@ Five screens with their own ViewModels, all wired via `AppNavigation`:
 
 ### DI Modules
 
-- `AppModule` — Moshi
+- `AppModule` — Moshi, `Clock`
 - `NetworkModule` — OkHttpClient, two `@Qualifier`-distinguished Retrofit instances (`@StarshipRetrofit`, `@StarshipVehicleDetailsRetrofit`)
-- `DatabaseModule` — Room database
+- `DatabaseModule` — Room database, DataStore
 - `RepositoryModule` — binds repository interfaces to implementations
