@@ -19,7 +19,6 @@
     <string name="mglt_label">MGLT</string>
     <string name="starship_class_label">Starship Class</string>
     <string name="home_screen_title">Star Wars Garage</string>
-    // about screen
     <string name="about_screen_title">About</string>
     <string name="about_follow_us_label">Follow us</string>
     <string name="about_developed_by_label">Developed by</string>
@@ -37,7 +36,7 @@
     <string name="about_api_one_url">https://starwars-databank.vercel.app/</string>
     <string name="about_api_two_field">Api 2: Swapi</string>
     <string name="about_api_two_url">https://swapi.info/</string>
-    <string name="about_version_field">Star Wars Garage - Version 1.0</string>
+    <string name="about_version_field">Star Wars Garage - Version %1$s</string>
     <string name="about_share_chooser_title">Share link to Github Repository</string>
 
     <string name="home_screen_subtitle">The best place to find your next starship</string>

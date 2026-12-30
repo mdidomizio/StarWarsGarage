@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.starwarsgarage.BuildConfig
 import com.example.starwarsgarage.R
 import com.example.starwarsgarage.ui.GarageTopBar
 
@@ -147,7 +148,7 @@ fun AboutScreen(
             item {
                 Card {
                     Text(
-                        text = stringResource(id = R.string.about_version_field),
+                        text = stringResource(id = R.string.about_version_field, BuildConfig.VERSION_NAME),
                         fontSize = 12.sp,
                         fontFamily = FontFamily.Default,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)

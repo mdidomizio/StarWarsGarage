@@ -32,11 +32,7 @@ data class StarshipDetails(
 )
 
 data class StarshipListInfo(
-    val total: Int?,
-    val page: Int?,
-    val limit: Int?,
-    val next: String?,
-    val prev: String?
+    val next: String?
 )
 
 data class StarshipResponse(
