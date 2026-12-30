@@ -72,16 +72,16 @@ class StarshipRepositoryImpl @Inject constructor(
         error("The catalog did not end after $MAX_SYNC_PAGES pages")
     }
 
-    override suspend fun getStarshipDetailsById(id: String): Result<Starship> = resultOf {
-        val starship = starshipDao.getByIds(setOf(id)).first().firstOrNull()?.toStarshipBasic()
-            ?: fetchStarship(id)
-        // Without technical data the page still shows the image and description.
-        val details = STARSHIP_ID_MAP[starship.name]?.let { record ->
-            resultOf { starshipVehicleDetailsApi.getStarshipVehicleDetails(record.collection, record.id) }
-                .onFailure { Timber.e(it, "No technical data for ${starship.name}") }
-                .getOrNull()
-        }
-        starship.toStarship(details)
+    override fun getStarshipDetailsById(id: String): Flow<Starship> = flow {
+        val starship = resultOf {
+            starshipDao.getByIds(setOf(id)).first().firstOrNull()?.toStarshipBasic() ?: fetchStarship(id)
+        }.getOrThrow()
+        emit(starship.toStarship(null))
+        // Without technical data the page keeps showing the image and description.
+        val record = STARSHIP_ID_MAP[starship.name] ?: return@flow
+        resultOf { starshipVehicleDetailsApi.getStarshipVehicleDetails(record.collection, record.id) }
+            .onFailure { Timber.e(it, "No technical data for ${starship.name}") }
+            .onSuccess { emit(starship.toStarship(it)) }
     }
 
     private suspend fun fetchStarship(id: String): StarshipBasic {

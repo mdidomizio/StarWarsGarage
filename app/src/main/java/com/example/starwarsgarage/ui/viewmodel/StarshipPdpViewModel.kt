@@ -15,10 +15,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -51,8 +51,10 @@ class StarshipPdpViewModel @Inject constructor(
 
     private fun loadStarship(): Flow<StarshipPdpUiState> = flow {
         emit(StarshipPdpUiState.Loading)
-        val starship = repository.getStarshipDetailsById(starshipId).getOrThrow()
-        emitAll(favoritesRepository.getFavoritesStarshipIds().map { favoriteIds ->
+        emitAll(combine(
+            repository.getStarshipDetailsById(starshipId),
+            favoritesRepository.getFavoritesStarshipIds()
+        ) { starship, favoriteIds ->
             StarshipPdpUiState.Success(starship, isFavorite = starshipId in favoriteIds)
         })
     }.catch { emit(StarshipPdpUiState.Error(it as? GarageError ?: GarageError.Unknown(it))) }

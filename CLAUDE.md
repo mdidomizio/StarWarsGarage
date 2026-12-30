@@ -48,9 +48,9 @@ Favorites are user data, so never add `fallbackToDestructiveMigration()`. Every 
 
 **Catalog loading:** `syncCatalog()` downloads the whole catalog and replaces the `starship_items` table in one transaction. A failed or empty download leaves the saved data untouched. The UI only reads from Room, through Paging 3 and `StarshipDao.pagingSource(query)`, which serves both browsing and search.
 
-**DataStore** (`ShowstopperDataStoreManager`) saves the "starship of the day" ID and its day. `StarshipOfTheDayRepository` owns the rule: one random starship from Room per local day, never replaced because of a loading failure. Its `Clock` is injected so that tests can change the day.
+**DataStore** (`ShowstopperDataStoreManager`) saves the "starship of the day" ID and its local date, as a day number. `StarshipOfTheDayRepository` owns the rule: one random starship from Room per local day, never replaced because of a loading failure. Its `Clock` is injected so that tests can change the day.
 
-**Details** come from Room first, or from the catalog API if the starship is not saved. Technical data is added when it loads; without it the page still shows the image and description.
+**Details** come from Room first, or from the catalog API if the starship is not saved. They are a flow: the starship is shown at once and technical data is added when it loads; without it the page still shows the image and description.
 
 **Errors:** wrap suspend calls in repositories in `resultOf`. It returns failures as `GarageError` and never swallows cancellation. Home and PDP turn them into text with `GarageError.messageRes()`.
 

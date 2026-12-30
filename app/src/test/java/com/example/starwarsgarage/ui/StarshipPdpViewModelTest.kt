@@ -37,6 +37,18 @@ class StarshipPdpViewModelTest {
     }
 
     @Test
+    fun `technical data is added when it arrives`() {
+        val viewModel = viewModel()
+        viewModel.onFavoriteToggled()
+        assertEquals(StarshipPdpUiState.Success(falcon, isFavorite = true), viewModel.uiState.value)
+
+        val detailed = starship("1", "Millennium Falcon", model = "YT-1300")
+        starships.withTechnicalData.complete(detailed)
+
+        assertEquals(StarshipPdpUiState.Success(detailed, isFavorite = true), viewModel.uiState.value)
+    }
+
+    @Test
     fun `error can be retried`() {
         starships.failure = IOException("offline")
         val viewModel = viewModel()

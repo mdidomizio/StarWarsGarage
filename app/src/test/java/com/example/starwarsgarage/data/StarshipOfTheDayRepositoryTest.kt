@@ -7,10 +7,13 @@ import com.example.starwarsgarage.data.local.ShowstopperDataStoreManager
 import com.example.starwarsgarage.data.repository.StarshipOfTheDayRepositoryImpl
 import com.example.starwarsgarage.domain.model.GarageError
 import com.example.starwarsgarage.starship
+import java.time.LocalDate
 import java.util.Calendar
+import java.util.TimeZone
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -29,8 +32,12 @@ class StarshipOfTheDayRepositoryTest {
         )
     }
     private val starships = FakeStarshipRepository(starship("1", "Millennium Falcon"), starship("2", "Executor"))
+    private val defaultZone = TimeZone.getDefault()
     private var now = at(day = 10, hour = 9)
     private val repository by lazy { StarshipOfTheDayRepositoryImpl(starships, store) { now } }
+
+    @After
+    fun restoreZone() = TimeZone.setDefault(defaultZone)
 
     @Test
     fun `first open chooses exactly one starship`() = runBlocking {
@@ -48,6 +55,26 @@ class StarshipOfTheDayRepositoryTest {
         assertEquals("1", today())
 
         now = at(day = 11, hour = 0)
+        assertEquals("2", today())
+    }
+
+    @Test
+    fun `starship stays when the time zone changes on the same date`() = runBlocking {
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Berlin"))
+        now = at(day = 10, hour = 9)
+        assertEquals("1", today())
+
+        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"))
+        now = at(day = 10, hour = 14)
+        assertEquals("1", today())
+    }
+
+    @Test
+    fun `starship changes after a date in the future is corrected`() = runBlocking {
+        now = at(day = 20, hour = 9)
+        assertEquals("1", today())
+
+        now = at(day = 10, hour = 9)
         assertEquals("2", today())
     }
 
@@ -75,7 +102,7 @@ class StarshipOfTheDayRepositoryTest {
 
     @Test
     fun `starship that left the catalog is replaced`() = runBlocking {
-        store.saveDailyStarship(DailyStarship(day = at(day = 10, hour = 0), id = "gone"))
+        store.saveDailyStarship(DailyStarship(day = LocalDate.of(2026, 12, 10).toEpochDay(), id = "gone"))
 
         assertEquals("1", today())
     }
