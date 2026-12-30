@@ -44,7 +44,7 @@ class FavoritesViewModel @Inject constructor(
                     } else {
                         starshipRepository.getStarshipsByIds(favoriteIds)
                             .map<List<Starship>, FavoritesUiState> { starships ->
-                                FavoritesUiState.Success(starships.sortedBy { it.name })
+                                FavoritesUiState.Success(starships.sortedBy { it.name?.lowercase() })
                             }
                             .catch { throwable ->
                                 emit(FavoritesUiState.Error(throwable as? GarageError ?: GarageError.Unknown(throwable)))

@@ -22,9 +22,9 @@ Emulator with API 33 and the shrunken release build, signed with a debug key. Me
 | Home in landscape | Pass | E with text at 130%; T at 200% |
 | Release build loads data (private log) | Pass | E |
 | Add from the catalog | Pass | E |
-| Fast repeated taps | Pass | E |
+| Fast repeated taps | Pass | T |
 | Update from an earlier version | Pass | E for database versions 1 and 3; T for 2 |
-| Offline with favorites | **Partly** | E; see "Open point" |
+| Offline with favorites | Pass | E; the order T, see "Fixed after the check" |
 | Favorites without loaded data | Pass | E |
 | Empty garage | Pass | E |
 | First open with a connection | Pass | E; the loading indicator T |
@@ -50,9 +50,9 @@ Emulator with API 33 and the shrunken release build, signed with a debug key. Me
 | Nothing available | Pass | E |
 | Tap the starship of the day | Pass | E |
 
-## Open point
+## Fixed after the check
 
-My Garage sorts names that start with a small letter after all others: "treadable" comes after "Zygerrian Slave Ship". The catalog ignores case. Five starships are affected. `FavoritesViewModel` sorts with `sortedBy { it.name }`.
+My Garage sorted names that start with a small letter after all others: "treadable" came after "Zygerrian Slave Ship". It now ignores case, as the catalog does. The fix is covered by a test and was not seen on the emulator.
 
 ## Not checked
 
