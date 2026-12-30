@@ -23,7 +23,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -69,7 +70,8 @@ dependencies {
     implementation(libs.retrofit.converter.moshi)
 
     // Moshi
-    implementation(libs.moshi.kotlin)
+    implementation(libs.moshi)
+    ksp(libs.moshi.codegen)
 
     // OkHttp Logging Interceptor
     implementation(libs.okhttp.logging.interceptor)

@@ -20,9 +20,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 # Lint
 ./gradlew lint
+
+# Build the shrunken release APK (unsigned)
+./gradlew assembleRelease
 ```
 
 Unit tests run on the JVM, without an emulator. Robolectric covers Room, DataStore and the Compose screens (`ScreensTest`), and MockWebServer covers the APIs. Shared fakes are in `TestFakes.kt`. The first run downloads Robolectric's Android runtime.
+
+**Release builds** are shrunk with R8 and write nothing to the log. Unit tests do not run shrunken code, so after changing a network interface, a library or `proguard-rules.pro`, install a release build and check that the catalog and details load. Every JSON class needs `@JsonClass(generateAdapter = true)`.
+
+**Versions** of all plugins and libraries are in `gradle/libs.versions.toml`.
 
 Open in Android Studio and use Run > Run 'app' to launch on a device/emulator.
 
