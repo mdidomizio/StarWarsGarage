@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -143,6 +144,19 @@ class ScreensTest {
 
         waitForText("YT-1300 light freighter")
         assertEquals("Millennium Falcon", shared.topAppBarState.value.title)
+    }
+
+    @Test
+    fun `description stays open when technical data arrives`() {
+        val viewModel =
+            StarshipPdpViewModel(SavedStateHandle(mapOf("starshipId" to "2")), starships, favorites)
+        show { StarshipPdpScreen(viewModel, rememberNavController(), sharedViewModel = shared) }
+        waitForText("About AT-DT walker")
+
+        starships.withTechnicalData.complete(starship("2", "AT-DT walker", model = "All Terrain Defense Turret"))
+
+        waitForText("All Terrain Defense Turret")
+        compose.onNodeWithText("About AT-DT walker").assertIsDisplayed()
     }
 
     @Test
