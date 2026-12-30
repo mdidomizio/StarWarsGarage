@@ -233,7 +233,15 @@ class StarshipRepositoryTest {
         val found = repository.getStarshipsByIds(setOf("Executor", "Slave I")).first()
 
         assertEquals(setOf("Executor", "Slave I"), found.map { it.name }.toSet())
+        assertTrue(found.all { it.hasExtendedDetails })
         assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun `starship without a technical record has no extended details`() = runBlocking {
+        save("AT-DT walker")
+
+        assertFalse(repository.getStarshipsByIds(setOf("AT-DT walker")).first().single().hasExtendedDetails)
     }
 
     @Test

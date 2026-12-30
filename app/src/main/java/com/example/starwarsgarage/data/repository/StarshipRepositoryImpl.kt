@@ -8,13 +8,13 @@ import androidx.room.withTransaction
 import com.example.starwarsgarage.data.local.StarWarsDatabase
 import com.example.starwarsgarage.data.local.entity.StarshipItemEntity
 import com.example.starwarsgarage.data.remote.api.StarshipApi
+import com.example.starwarsgarage.data.remote.STARSHIP_ID_MAP
 import com.example.starwarsgarage.data.remote.StarshipBasic
 import com.example.starwarsgarage.data.remote.StarshipDetails
 import com.example.starwarsgarage.data.remote.api.StarshipVehicleDetailsApi
 import com.example.starwarsgarage.data.remote.toEntity
 import com.example.starwarsgarage.data.resultOf
 import com.example.starwarsgarage.domain.model.GarageError
-import com.example.starwarsgarage.domain.model.STARSHIP_ID_MAP
 import com.example.starwarsgarage.domain.model.Starship
 import com.example.starwarsgarage.domain.repository.StarshipRepository
 import kotlinx.coroutines.flow.Flow
@@ -133,8 +133,6 @@ private fun StarshipBasic.toStarship(details: StarshipDetails?) = Starship(
     hyperdriveRating = details?.hyperdriveRating,
     mglt = details?.mglt,
     starshipClass = details?.starshipClass ?: details?.vehicleClass,
-    pilots = details?.pilots,
-    films = details?.films,
-    url = details?.url,
+    hasExtendedDetails = name in STARSHIP_ID_MAP,
     isPdpLoaded = details != null
 )

@@ -15,7 +15,6 @@ data class StarshipBasic(
 
 // BASE_URL_STARSHIP_VEHICLE_DETAILS = https://swapi.info/api/
 data class StarshipDetails(
-    val name: String?,
     val model: String?,
     val manufacturer: String?,
     @property:Json(name = "cost_in_credits") val costInCredits: String?,
@@ -29,14 +28,8 @@ data class StarshipDetails(
     @property:Json(name = "MGLT") val mglt: String?,
     @property:Json(name = "starship_class") val starshipClass: String?,
     // Records in the "vehicles" collection use this field instead of starship_class.
-    @property:Json(name = "vehicle_class") val vehicleClass: String?,
-    val pilots: List<String>?,
-    val films: List<String>?,
-    val url: String?
-) {
-    val id: String?
-        get() = url?.trimEnd('/')?.substringAfterLast('/')
-}
+    @property:Json(name = "vehicle_class") val vehicleClass: String?
+)
 
 data class StarshipListInfo(
     val total: Int?,

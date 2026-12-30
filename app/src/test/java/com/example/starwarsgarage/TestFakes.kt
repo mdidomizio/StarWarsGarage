@@ -73,7 +73,7 @@ fun starship(id: String, name: String, model: String? = null) = Starship(
     id = id, name = name, model = model, description = "About $name", manufacturer = null,
     costInCredits = null, length = null, maxAtmospheringSpeed = null, crew = null, passengers = null,
     cargoCapacity = null, consumables = null, hyperdriveRating = null, mglt = null,
-    starshipClass = null, pilots = null, films = null, url = null, isPdpLoaded = model != null
+    starshipClass = null, isPdpLoaded = model != null
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)

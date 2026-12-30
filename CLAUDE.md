@@ -36,7 +36,7 @@ Clean architecture with three layers: `data`, `domain`, `ui`. DI is handled by H
 - `StarshipApi` → `https://starwars-databank-server.onrender.com/api/v1/vehicles` — provides basic starship info (id, name, description, image). This is the catalog source.
 - `StarshipVehicleDetailsApi` → `https://swapi.info/api/` — provides technical details (model, crew, hyperdrive rating, etc.). Only queried for the PDP screen. A record is in its `starships` or `vehicles` collection.
 
-The `STARSHIP_ID_MAP` in `domain/model/STARSHIP_ID_MAP.kt` maps a starship name (from the first API) to its `SwapiRecord` (collection and ID) in the second API. Only starships present in this map get extended detail cards in the catalog and full detail pages.
+The `STARSHIP_ID_MAP` in `data/remote/STARSHIP_ID_MAP.kt` maps a starship name (from the first API) to its `SwapiRecord` (collection and ID) in the second API. Only starships present in this map get extended detail cards and full detail pages; the UI sees this as `Starship.hasExtendedDetails`.
 
 **Room database** (`StarWarsDatabase`) is at version 4 and has two entities:
 - `StarshipItemEntity` — cached catalog items (populated by `StarshipRepository.syncCatalog()`)
@@ -52,11 +52,11 @@ Favorites are user data, so never add `fallbackToDestructiveMigration()`. Every 
 
 **Details** come from Room first, or from the catalog API if the starship is not saved. They are a flow: the starship is shown at once and technical data is added when it loads; without it the page still shows the image and description.
 
-**Errors:** wrap suspend calls in repositories in `resultOf`. It returns failures as `GarageError` and never swallows cancellation. Home and PDP turn them into text with `GarageError.messageRes()`.
+**Errors:** wrap suspend calls in repositories in `resultOf`. It returns failures as `GarageError` and never swallows cancellation. Home, PDP and Favorites turn them into text with `GarageError.messageRes()`.
 
 ### Domain Layer
 
-`StarshipRepository`, `StarshipOfTheDayRepository` and `FavoritesRepository` interfaces defined here. The `Starship` domain model aggregates fields from both APIs; `isPdpLoaded` is `true` only when detail data from swapi.info was successfully merged.
+`StarshipRepository`, `StarshipOfTheDayRepository` and `FavoritesRepository` interfaces defined here. The `Starship` domain model aggregates fields from both APIs; `hasExtendedDetails` says that swapi.info has a record for it, and `isPdpLoaded` is `true` only when that data was successfully merged. `domain` knows nothing about JSON or the `data` layer, and `ui` imports nothing from `data`.
 
 ### UI Layer
 
@@ -70,11 +70,13 @@ Five screens with their own ViewModels, all wired via `AppNavigation`:
 | Favorites | `favorites_screen` | `FavoritesViewModel` |
 | About | `about_screen` | — |
 
-**`SharedViewModel`** is scoped to `MainActivity` and manages `TopAppBarState` (title visibility, etc.). Each screen sets its own top bar state via `LaunchedEffect`.
+**Shared parts:** each screen shows its own `GarageTopBar` in every state (Home has none). `GarageImage` handles loading and failed images, and `StarshipCard` picks the basic or extended card. All visible text is in `strings.xml`.
+
+**Navigation:** `Screen` defines the routes. Screens get callbacks, never the `NavController`. `openTab` saves and restores each tab, and closes PDP first, because it would otherwise be restored in place of the tab.
 
 **Catalog search** is driven by a `_searchQuery: MutableStateFlow<String>` in `StarshipsCatalogViewModel`, debounced 300ms, fed into `starshipRepository.getStarshipsStream(query)`. The Paging stream is rebuilt via `flatMapLatest` on every distinct query change.
 
-**Favorites** are tracked by ID only in the catalog. The `CatalogUiState.favoriteIds: Set<String>` is used for recomposition rather than `starship.isFavourite` on the paged item (which would be stale).
+**Favorites** are tracked by ID only in the catalog. The `CatalogUiState.favoriteIds: Set<String>` is used because the paged items do not know whether they are favorites.
 
 ### DI Modules
 

@@ -2,6 +2,7 @@ package com.example.starwarsgarage.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.starwarsgarage.domain.model.GarageError
 import com.example.starwarsgarage.domain.model.Starship
 import com.example.starwarsgarage.domain.repository.FavoritesRepository
 import com.example.starwarsgarage.domain.repository.StarshipRepository
@@ -22,7 +23,7 @@ import javax.inject.Inject
 sealed interface FavoritesUiState {
     data object Loading : FavoritesUiState
     data class Success(val favoriteStarship: List<Starship>) : FavoritesUiState
-    data class Error(val message: String?) : FavoritesUiState
+    data class Error(val error: GarageError) : FavoritesUiState
 }
 
 @HiltViewModel
@@ -46,7 +47,7 @@ class FavoritesViewModel @Inject constructor(
                                 FavoritesUiState.Success(starships.sortedBy { it.name })
                             }
                             .catch { throwable ->
-                                emit(FavoritesUiState.Error(throwable.message ?: "Unknown Message"))
+                                emit(FavoritesUiState.Error(throwable as? GarageError ?: GarageError.Unknown(throwable)))
                             }
                     }
                 }

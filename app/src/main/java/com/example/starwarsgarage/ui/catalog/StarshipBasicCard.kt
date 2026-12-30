@@ -2,11 +2,8 @@ package com.example.starwarsgarage.ui.catalog
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.example.starwarsgarage.domain.model.Starship
-import com.example.starwarsgarage.ui.pdp.StarshipImage
+import com.example.starwarsgarage.ui.GarageImage
 import com.example.starwarsgarage.ui.theme.starJediFontFamily
 
 @Composable
@@ -39,43 +36,36 @@ fun StarshipBasicCard(
             .clickable(onClick = onClick),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primaryContainer)
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                StarshipImage(
-                    starship = starship,
-                    modifier = Modifier
-                        .size(100.dp)
-                        .clip(
-                            RoundedCornerShape(
-                                topEnd = 0.dp,
-                                topStart = 12.dp,
-                                bottomEnd = 0.dp,
-                                bottomStart = 12.dp
-                            )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GarageImage(
+                name = starship.name,
+                imageUrl = starship.image,
+                modifier = Modifier
+                    .size(100.dp)
+                    .clip(
+                        RoundedCornerShape(
+                            topEnd = 0.dp,
+                            topStart = 12.dp,
+                            bottomEnd = 0.dp,
+                            bottomStart = 12.dp
                         )
-                )
-                Spacer(modifier = Modifier.width(16.dp))
-                Column (
-                    modifier = Modifier.padding(16.dp)
-                ){
-                    starship.name?.let {
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontFamily = starJediFontFamily
-                        )
-                    }
-                }
-            }
+                    )
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            // Takes only the space that is left, so that a long name cannot run under the button.
+            Text(
+                text = starship.name.orEmpty(),
+                style = MaterialTheme.typography.titleMedium,
+                fontFamily = starJediFontFamily,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(16.dp)
+            )
             FavoriteIconButton(
                 isFavorite = isFavorite,
                 onToggleFavourite = onToggleFavourite,
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
+                    .align(Alignment.Top)
                     .padding(8.dp)
             )
         }

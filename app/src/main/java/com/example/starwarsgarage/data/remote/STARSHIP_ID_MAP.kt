@@ -1,4 +1,4 @@
-package com.example.starwarsgarage.domain.model
+package com.example.starwarsgarage.data.remote
 
 /** A record on swapi.info. [collection] is "starships" or "vehicles". */
 data class SwapiRecord(val collection: String, val id: Int)

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
@@ -22,8 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.starwarsgarage.R
 
@@ -33,14 +33,15 @@ fun ErrorScreen(
     onRetry: () -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
             painter = painterResource(id = R.drawable.udm27h95f7l51),
-            contentDescription = null,
-            modifier = Modifier.semantics{ contentDescription = "Decorative"}
+            contentDescription = null
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
@@ -57,7 +58,7 @@ fun ErrorScreen(
             Text(text = stringResource(id = R.string.retry_button_text))
             Icon(
                 Icons.Default.Refresh,
-                contentDescription = stringResource(id = R.string.retry_button_text),
+                contentDescription = null,
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
