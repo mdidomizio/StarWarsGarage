@@ -3,6 +3,7 @@ package com.example.starwarsgarage.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
+import androidx.paging.map
 import com.example.starwarsgarage.domain.model.Starship
 import com.example.starwarsgarage.domain.repository.FavoritesRepository
 import com.example.starwarsgarage.domain.repository.StarshipRepository
@@ -23,6 +24,9 @@ import javax.inject.Inject
 
 enum class CatalogSyncState { Syncing, Synced, Failed }
 
+/** [query] is the search that found the starship, so that the screen knows when new results arrive. */
+data class CatalogItem(val starship: Starship, val query: String)
+
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class StarshipsCatalogViewModel @Inject constructor(
@@ -40,6 +44,7 @@ class StarshipsCatalogViewModel @Inject constructor(
         .distinctUntilChanged()
         .flatMapLatest { query ->
             starshipRepository.getStarshipsStream(query)
+                .map { starships -> starships.map { CatalogItem(it, query) } }
         }
         .cachedIn(viewModelScope)
 

@@ -1,7 +1,9 @@
 package com.example.starwarsgarage
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -20,7 +22,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableDarkEdgeToEdge()
         setContent {
             StarWarsGarageTheme {
                 val navController = rememberNavController()
@@ -38,4 +40,10 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+}
+
+/** The app is always dark, so the system bar icons must be white in light mode too. */
+fun ComponentActivity.enableDarkEdgeToEdge() {
+    val darkBar = SystemBarStyle.dark(Color.TRANSPARENT)
+    enableEdgeToEdge(statusBarStyle = darkBar, navigationBarStyle = darkBar)
 }

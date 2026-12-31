@@ -139,6 +139,16 @@ class StarshipRepositoryTest {
     }
 
     @Test
+    fun `search ignores spaces around the text and the kind of apostrophe`() = runBlocking {
+        save("Cobb Vanth’s speeder", "Darth Vader's TIE Fighter")
+
+        assertEquals(listOf("Cobb Vanth’s speeder"), names(" vanth "))
+        assertEquals(listOf("Cobb Vanth’s speeder"), names("Vanth's"))
+        assertEquals(listOf("Darth Vader's TIE Fighter"), names("Vader’s"))
+        assertEquals(2, names(" ").size)
+    }
+
+    @Test
     fun `null body for an unknown id is a failure`() = runBlocking {
         enqueue("null")
 

@@ -2,6 +2,7 @@ package com.example.starwarsgarage.ui
 
 import android.app.Application
 import android.content.ComponentName
+import android.graphics.Bitmap
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.size
@@ -62,6 +63,7 @@ import com.example.starwarsgarage.ui.viewmodel.FavoritesViewModel
 import com.example.starwarsgarage.ui.viewmodel.HomeViewModel
 import com.example.starwarsgarage.ui.viewmodel.StarshipPdpViewModel
 import com.example.starwarsgarage.ui.viewmodel.StarshipsCatalogViewModel
+import java.io.File
 import java.io.IOException
 import java.time.Duration
 import kotlinx.coroutines.CompletableDeferred
@@ -72,6 +74,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -104,6 +107,9 @@ class ScreensTest {
                 .addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
         }
     }
+
+    @get:Rule
+    val folder = TemporaryFolder()
 
     @get:Rule(order = 1)
     val compose = createComposeRule()
@@ -273,6 +279,47 @@ class ScreensTest {
     }
 
     @Test
+    fun `failed image is loaded again when the app comes back to the front`() {
+        val owner = TestLifecycleOwner()
+        val file = File(folder.root, "executor.png")
+        show {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                GarageImage("Executor", file.toURI().toString(), Modifier.size(100.dp))
+            }
+        }
+        waitForImage("No image of Executor available")
+
+        writeImage(file)
+        compose.runOnUiThread {
+            owner.registry.currentState = Lifecycle.State.CREATED
+            owner.registry.currentState = Lifecycle.State.RESUMED
+        }
+
+        waitForImage("Image of Executor")
+    }
+
+    @Test
+    fun `failed image is loaded again after a refresh`() {
+        val file = File(folder.root, "executor.png")
+        val executor = starship("3", "Executor").copy(image = file.toURI().toString())
+        val repository = FakeStarshipRepository(executor)
+        val viewModel = StarshipsCatalogViewModel(repository, favorites)
+        show { StarshipsCatalogScreen(viewModel, onStarshipClick = {}) }
+        waitForImage("No image of Executor available")
+
+        writeImage(file)
+        repository.sync = CompletableDeferred()
+        compose.mainClock.autoAdvance = false // The indicator turns forever, so the test never becomes idle.
+        compose.runOnUiThread { viewModel.refresh() }
+        shadowOf(Looper.getMainLooper()).idle()
+        compose.mainClock.advanceTimeBy(1_000)
+        repository.sync.complete(Result.success(Unit))
+        compose.mainClock.autoAdvance = true
+
+        waitForImage("Image of Executor")
+    }
+
+    @Test
     fun `favorite button announces its state`() {
         val viewModel = StarshipsCatalogViewModel(starships, favorites)
         show { StarshipsCatalogScreen(viewModel, onStarshipClick = {}) }
@@ -362,6 +409,17 @@ class ScreensTest {
         compose.onNodeWithText("LinkedIn").performClick()
 
         assertEquals("No app found to open this link.", ShadowToast.getTextOfLatestToast())
+    }
+
+    private fun writeImage(file: File) = file.outputStream().use {
+        Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
+    }
+
+    /** Waits until the image with [description] is there and no longer loading. */
+    private fun waitForImage(description: String) = compose.waitUntil(5_000) {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
+        compose.onAllNodesWithContentDescription(description).fetchSemanticsNodes().size == 1 &&
+            compose.onAllNodes(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).fetchSemanticsNodes().isEmpty()
     }
 
     /** How far the refresh indicator is pulled down: 0 is hidden. */
