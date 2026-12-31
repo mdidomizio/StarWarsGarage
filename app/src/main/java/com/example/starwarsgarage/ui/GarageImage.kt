@@ -6,6 +6,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,10 +18,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
 import coil.request.ImageRequest
 import com.example.starwarsgarage.R
+
+/** A change of this value loads failed images again. */
+val LocalImageRetryKey = compositionLocalOf<Any?> { null }
 
 /** The picture of [name]: a spinner while it loads, and a placeholder if it is missing or fails. */
 @Composable
@@ -30,6 +35,12 @@ fun GarageImage(
     modifier: Modifier = Modifier
 ) {
     var state by remember(imageUrl) { mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty) }
+
+    // Also runs when the app comes back to the front, possibly with a connection now.
+    LifecycleStartEffect(imageUrl, LocalImageRetryKey.current) {
+        if (state is AsyncImagePainter.State.Error) state = AsyncImagePainter.State.Empty
+        onStopOrDispose {}
+    }
 
     Box(
         modifier = modifier,

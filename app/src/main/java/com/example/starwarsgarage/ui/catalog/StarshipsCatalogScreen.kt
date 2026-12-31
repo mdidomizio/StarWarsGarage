@@ -6,14 +6,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -28,6 +34,7 @@ import androidx.paging.compose.itemKey
 import com.example.starwarsgarage.R
 import com.example.starwarsgarage.ui.ErrorScreen
 import com.example.starwarsgarage.ui.GarageTopBar
+import com.example.starwarsgarage.ui.LocalImageRetryKey
 import com.example.starwarsgarage.ui.viewmodel.CatalogSyncState
 import com.example.starwarsgarage.ui.viewmodel.StarshipsCatalogViewModel
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +52,17 @@ fun StarshipsCatalogScreen(
     // Immediate, because a text field that gets its value back late scrambles fast typing.
     val search by viewModel.searchQuery.collectAsStateWithLifecycle(context = Dispatchers.Main.immediate)
     val syncState by viewModel.syncState.collectAsStateWithLifecycle()
+
+    // The list would otherwise stay at the starship it showed, with better matches hidden above it.
+    val listState = rememberLazyListState()
+    var shownQuery by rememberSaveable { mutableStateOf("") }
+    val foundQuery = if (lazyPagingItems.itemCount > 0) lazyPagingItems.peek(0)?.query else null
+    LaunchedEffect(foundQuery) {
+        if (foundQuery != null && foundQuery != shownQuery) {
+            shownQuery = foundQuery
+            listState.scrollToItem(0)
+        }
+    }
 
     val pullState = rememberPullToRefreshState()
     val scope = rememberCoroutineScope()
@@ -94,20 +112,23 @@ fun StarshipsCatalogScreen(
                     if (isListEmpty && !isRefreshing && search.isNotEmpty()) {
                         CatalogMessage(R.string.catalog_no_match)
                     }
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        items(
-                            count = lazyPagingItems.itemCount,
-                            key = lazyPagingItems.itemKey { it.id }
-                        ) { index ->
-                            lazyPagingItems[index]?.let { starship ->
-                                StarshipCard(
-                                    starship = starship,
-                                    isFavorite = starship.id in uiState.favoriteIds,
-                                    onToggleFavourite = { viewModel.onFavoriteToggled(starship) },
-                                    onClick = { onStarshipClick(starship.id) }
-                                )
+                    CompositionLocalProvider(LocalImageRetryKey provides (syncState == CatalogSyncState.Synced)) {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            state = listState
+                        ) {
+                            items(
+                                count = lazyPagingItems.itemCount,
+                                key = lazyPagingItems.itemKey { it.starship.id }
+                            ) { index ->
+                                lazyPagingItems[index]?.starship?.let { starship ->
+                                    StarshipCard(
+                                        starship = starship,
+                                        isFavorite = starship.id in uiState.favoriteIds,
+                                        onToggleFavourite = { viewModel.onFavoriteToggled(starship) },
+                                        onClick = { onStarshipClick(starship.id) }
+                                    )
+                                }
                             }
                         }
                     }

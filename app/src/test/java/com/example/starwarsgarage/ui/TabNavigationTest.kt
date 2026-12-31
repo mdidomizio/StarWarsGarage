@@ -11,11 +11,13 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -103,6 +105,20 @@ class TabNavigationTest {
         waitForText("Details content")
         compose.runOnUiThread { navController.closeDetails() }
 
+        waitForText("Ship 40")
+    }
+
+    @Test
+    fun `new search starts at the top and then keeps its scroll position`() {
+        scrollCatalog()
+
+        compose.onNode(hasSetTextAction()).performTextInput("ship")
+        waitForText("Ship 0")
+
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(40)
+        compose.onNodeWithText("Ship 40").performClick()
+        waitForText("Details content")
+        compose.runOnUiThread { navController.closeDetails() }
         waitForText("Ship 40")
     }
 
